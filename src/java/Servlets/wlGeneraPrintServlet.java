@@ -401,8 +401,8 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             PdfPCell celda1 = new PdfPCell(new Paragraph(" Préstamo N°. "+cliente.getTipoMoneda()+" - "+cliente.getNumPrestamo(), arial_normal));
                             celda1.setColspan(3);
                             table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph(" Fecha Desembolso .... : "+cliente.getFechaDeCobro(), arial_normal));                            
-//                            celda1 = new PdfPCell(new Paragraph(" Fecha Desembolso .... : 16/02/2019", arial_normal));
+//                            celda1 = new PdfPCell(new Paragraph(" Fecha Desembolso .... : "+cliente.getFechaDeCobro(), arial_normal));                            
+                            celda1 = new PdfPCell(new Paragraph(" Fecha Desembolso .... : 06/01/2020", arial_normal));
                             celda1.setColspan(2);
                             table.addCell(celda1);
                             
@@ -501,8 +501,8 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             
                             document.add(new Paragraph("Hecho por  _______________________________________ ", arial_normal));
                             document.add(new Paragraph(" ", arial_normal));
-                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   "+UtilFunciones.FechaActual()+"                                             CLIENTE", arial_normal));
-//                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   16/02/2019                                             CLIENTE", arial_normal));
+//                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   "+UtilFunciones.FechaActual()+"                                             CLIENTE", arial_normal));
+                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   06/01/2020                                             CLIENTE", arial_normal));
                             
                             document.add(new Paragraph(" ", arial_normal));
                             document.add(new Paragraph(" ", arial_normal));
@@ -519,8 +519,8 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             
                             document.add(new Paragraph("Hecho por _______________________________________", arial_normal));
                             document.add(new Paragraph(" ", arial_normal));
-                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   "+UtilFunciones.FechaActual()+"                                             BANCO", arial_normal));
-//                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   16/02/2019                                             BANCO", arial_normal));                                                                                                              
+//                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   "+UtilFunciones.FechaActual()+"                                             BANCO", arial_normal));
+                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   06/01/2020                                             BANCO", arial_normal));                                                                                                              
                             
                             document.add(new Paragraph(" ", arial_normal));
                             
@@ -573,8 +573,8 @@ public class wlGeneraPrintServlet extends HttpServlet {
                                 flag_ModificacionDeFlags = true;
                                 document.add(new Paragraph("                                               HOJA RESUMEN - CONTRATO DE LÍNEA DE CREDITO (PARTE III)", arial_negrita));
                                 document.add(new Paragraph("  ", arial_normal_8));
-                                document.add(new Paragraph("                          BANCO AGROPECUARIO - AGROBANCO                     Fecha :  "+UtilFunciones.FechaActual(), arial_normal_11));
-//                                document.add(new Paragraph("                          BANCO AGROPECUARIO - AGROBANCO                     Fecha :  16/02/2019", arial_normal_11));                              
+//                                document.add(new Paragraph("                          BANCO AGROPECUARIO - AGROBANCO                     Fecha :  "+UtilFunciones.FechaActual(), arial_normal_11));
+                                document.add(new Paragraph("                          BANCO AGROPECUARIO - AGROBANCO                     Fecha :  06/01/2020", arial_normal_11));                              
                                                                                              
                                 document.add(new Paragraph(" ", arial_normal_11));
                                 document.add(new Paragraph("          CRONOGRAMA DE PAGOS ", arial_normal_11));
@@ -600,8 +600,8 @@ public class wlGeneraPrintServlet extends HttpServlet {
                                 celda1 = new PdfPCell(new Paragraph(" " , arial_normal_11));
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph("Fecha Desembolso : "+cliente.getFechaDeCobro(), arial_normal_11));
-//                                celda1 = new PdfPCell(new Paragraph("Fecha Desembolso : 16/02/2019", arial_normal_11));                                                                                                                                                              
+//                                celda1 = new PdfPCell(new Paragraph("Fecha Desembolso : "+cliente.getFechaDeCobro(), arial_normal_11));
+                                celda1 = new PdfPCell(new Paragraph("Fecha Desembolso : 06/01/2020", arial_normal_11));                                                                                                                                                              
                                 celda1.setColspan(2);
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);                                                                                           

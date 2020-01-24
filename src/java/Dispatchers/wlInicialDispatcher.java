@@ -493,10 +493,7 @@ public class wlInicialDispatcher {
                 while(rs2.next()) {
                     cuota = new wlCuotasBean();
                     cuota.setNumCuota(rs2.getInt(1));
-//                    if(rs4.getInt(2)==1)
-//                        cuota.setMonedaCuotas("SOLES");
-//                    else
-//                        cuota.setMonedaCuotas("DOLARES");
+
                     if(rs2.getString(2)!=null &&rs2.getString(2).equals("PEN"))
                         cuota.setMonedaCuotas("SOLES");
                     else

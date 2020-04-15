@@ -401,8 +401,8 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             PdfPCell celda1 = new PdfPCell(new Paragraph(" Préstamo N°. "+cliente.getTipoMoneda()+" - "+cliente.getNumPrestamo(), arial_normal));
                             celda1.setColspan(3);
                             table.addCell(celda1);
-//                            celda1 = new PdfPCell(new Paragraph(" Fecha Desembolso .... : "+cliente.getFechaDeCobro(), arial_normal));                            
-                            celda1 = new PdfPCell(new Paragraph(" Fecha Desembolso .... : 06/01/2020", arial_normal));
+                            celda1 = new PdfPCell(new Paragraph(" Fecha Desembolso .... : "+cliente.getFechaDeCobro(), arial_normal));                            
+//                            celda1 = new PdfPCell(new Paragraph(" Fecha Desembolso .... : 09/03/2020", arial_normal));
                             celda1.setColspan(2);
                             table.addCell(celda1);
                             
@@ -501,8 +501,8 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             
                             document.add(new Paragraph("Hecho por  _______________________________________ ", arial_normal));
                             document.add(new Paragraph(" ", arial_normal));
-//                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   "+UtilFunciones.FechaActual()+"                                             CLIENTE", arial_normal));
-                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   06/01/2020                                             CLIENTE", arial_normal));
+                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   "+UtilFunciones.FechaActual()+"                                             CLIENTE", arial_normal));
+//                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   09/03/2020                                             CLIENTE", arial_normal));
                             
                             document.add(new Paragraph(" ", arial_normal));
                             document.add(new Paragraph(" ", arial_normal));
@@ -519,8 +519,8 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             
                             document.add(new Paragraph("Hecho por _______________________________________", arial_normal));
                             document.add(new Paragraph(" ", arial_normal));
-//                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   "+UtilFunciones.FechaActual()+"                                             BANCO", arial_normal));
-                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   06/01/2020                                             BANCO", arial_normal));                                                                                                              
+                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   "+UtilFunciones.FechaActual()+"                                             BANCO", arial_normal));
+//                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   09/03/2020                                             BANCO", arial_normal));                                                                                                              
                             
                             document.add(new Paragraph(" ", arial_normal));
                             
@@ -573,8 +573,8 @@ public class wlGeneraPrintServlet extends HttpServlet {
                                 flag_ModificacionDeFlags = true;
                                 document.add(new Paragraph("                                               HOJA RESUMEN - CONTRATO DE LÍNEA DE CREDITO (PARTE III)", arial_negrita));
                                 document.add(new Paragraph("  ", arial_normal_8));
-//                                document.add(new Paragraph("                          BANCO AGROPECUARIO - AGROBANCO                     Fecha :  "+UtilFunciones.FechaActual(), arial_normal_11));
-                                document.add(new Paragraph("                          BANCO AGROPECUARIO - AGROBANCO                     Fecha :  06/01/2020", arial_normal_11));                              
+                                document.add(new Paragraph("                          BANCO AGROPECUARIO - AGROBANCO                     Fecha :  "+UtilFunciones.FechaActual(), arial_normal_11));
+//                                document.add(new Paragraph("                          BANCO AGROPECUARIO - AGROBANCO                     Fecha :  09/03/2020", arial_normal_11));                              
                                                                                              
                                 document.add(new Paragraph(" ", arial_normal_11));
                                 document.add(new Paragraph("          CRONOGRAMA DE PAGOS ", arial_normal_11));
@@ -600,8 +600,8 @@ public class wlGeneraPrintServlet extends HttpServlet {
                                 celda1 = new PdfPCell(new Paragraph(" " , arial_normal_11));
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);
-//                                celda1 = new PdfPCell(new Paragraph("Fecha Desembolso : "+cliente.getFechaDeCobro(), arial_normal_11));
-                                celda1 = new PdfPCell(new Paragraph("Fecha Desembolso : 06/01/2020", arial_normal_11));                                                                                                                                                              
+                                celda1 = new PdfPCell(new Paragraph("Fecha Desembolso : "+cliente.getFechaDeCobro(), arial_normal_11));
+//                                celda1 = new PdfPCell(new Paragraph("Fecha Desembolso : 09/03/2020", arial_normal_11));                                                                                                                                                              
                                 celda1.setColspan(2);
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);                                                                                           
@@ -768,6 +768,17 @@ public class wlGeneraPrintServlet extends HttpServlet {
                                     document.add(new Paragraph(msgLugarDePago, arial_negrita));
                                 }
                                 
+                                document.add(new Paragraph("Si tiene más de un préstamo y realiza su pago en el BANCO DE LA NACIÓN, podrás indicar el número del DNI y el número de CRÉDITO que desea pagar. El número de crédito está en la orden de pago o en el cronograma de pagos.", arial_negrita_8));
+                                document.add(new Paragraph("Los pagos deben realizarse solo en los Bancos indicados, BAJO NINGUNA CIRCUNSTANCIA ENTREGUES DINERO A NUESTROS COLABORADORES O A TERCERAS PERSONAS.", arial_negrita));
+                                document.add(new Paragraph(" "));
+                                document.add(new Paragraph("El cronograma no incluye los gastos que pudieran haber sido pagados por EL CLIENTE directamente.", arial_normal));
+                                document.add(new Paragraph("El cronograma está sujeto a modificación conforme se desarrolle  el ciclo productivo y se ejecuten los desembolsos, previa supervisión, indicados en el plan de desembolso.", arial_normal));
+                                document.add(new Paragraph("El cronograma de pagos que se emita inicialmente por cada desembolsado otorgado con cargo al crédito, tendrán el carácter de preliminar, y serán reemplazados por los documentos finales luego de realizado el desembolso de el o los préstamos.", arial_normal));
+                                document.add(new Paragraph("El cronograma de pagos definitivo, debidamente firmado por las partes, será parte integrante del Contrato de Línea de Crédito.", arial_normal));
+                                
+                                
+                                //Modificación 15/04/2020 por requerimiento de CArgote para implementación de FIFPPA
+                                /*
                                 document.add(new Paragraph("Si tienes más de un préstamo y realizas tu pago en el BN, indica el NÚMERO de DNI y de PRÉSTAMO, que deseas pagar, el mismo que lo ubicas en tu orden o cronograma de pagos.", arial_negrita_8));
                                 document.add(new Paragraph("Estos son los únicos canales de pago. En tal sentido no se debe otorgar dinero alguno al Gestor de Negocios.", arial_negrita));
                                 document.add(new Paragraph(" "));
@@ -776,23 +787,22 @@ public class wlGeneraPrintServlet extends HttpServlet {
                                 document.add(new Paragraph("El cronograma está sujeto a modificación conforme se vaya desarrollando el ciclo productivo y se ejecuten los " +
                                         "desembolsos supervisados indicados en el plan de desembolso.", arial_normal));
                                 document.add(new Paragraph(" "));
-                                document.add(new Paragraph("Este documento forma parte integrante del contrato suscrito entre EL BANCO y EL CLIENTE.", arial_normal));                                
-//                                document.add(new Paragraph(" "));
-//                                document.add(new Paragraph(" "));
+                                document.add(new Paragraph("Este documento forma parte integrante del contrato suscrito entre EL BANCO y EL CLIENTE.", arial_normal));  
+                                */
                                 document.add(new Paragraph(" "));
                                 document.add(new Paragraph(" "));
                                 document.add(new Paragraph(" "));
                                 document.add(new Paragraph(" "));
-//                                document.add(new Paragraph("                                                     EL CLIENTE                                          EL CLIENTE (cónyuge)", arial_negrita));  // AGRWLH 09/10/2017. Se retiró al conyuge como firmante, requerido por NReyes 
                                 document.add(new Paragraph("                                                     EL CLIENTE                                          EL BANCO", arial_negrita));  
                                 document.add(new Paragraph(" "));
-//                                document.add(new Paragraph(" "));
+//                                document.add(new Paragraph("                                                     EL CLIENTE                                          EL CLIENTE (cónyuge)", arial_negrita));  // AGRWLH 09/10/2017. Se retiró al conyuge como firmante, requerido por NReyes 
 //                                document.add(new Paragraph("                                                                                      EL BANCO", arial_negrita));
+
                                 document.newPage();
                             }
                             
                         }
-//                        System.out.println("-->ORDEN DE PAGO: wlGeneraPrintServlet-->A 014");
+
                         //********************************  Anexo A  ************************************
                         /*<INI:R0001>: MPALACIN 23/08/2013 */
                         if(anexo!=null && anexo.trim().equals("ok") && i_desembolso==1 && (flag_Anexo==0)) {
@@ -1324,7 +1334,7 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             table.setWidthPercentage(100);
                             
                             // Fila DATCOMPLEM - 1
-                            celda1 = new PdfPCell(new Paragraph("     Gestor de Negocios Designado: " + cliente.getNombOperador(), arial_normal_8));
+                            celda1 = new PdfPCell(new Paragraph("     Asistente Técnico: " + cliente.getNombOperador(), arial_normal_8));
                             celda1.setColspan(9);
                             table.addCell(celda1);
                             celda1 = new PdfPCell(new Paragraph("     " + cliente.getTipoDocumentoOper()+": "+cliente.getNumDocumentoOper(), arial_normal_8));

@@ -95,10 +95,10 @@ return (key <= 13 || (key >= 48 && key <= 57));
                         "<td colspan='13' width='65%' align=left >&nbsp;&nbsp;&nbsp;&nbsp;<b>Analista: "+objUsuario.getNomFuncionario()+"&nbsp;&nbsp;"+dscCear+"</b></td></tr>" +
                         "<tr bgcolor='#82CD50'><td colspan='20' width='100%' align=center ><b>" +
                         "Orden de Pago :&nbsp;<INPUT type='checkbox' name='orden' value='ok'>&nbsp;&nbsp;&nbsp;" +
-                        "Liquidación :&nbsp;<INPUT type='checkbox' name='liquidacion' value='ok'>&nbsp;&nbsp;&nbsp;" +
+                        //"Liquidación :&nbsp;<INPUT type='checkbox' name='liquidacion' value='ok'>&nbsp;&nbsp;&nbsp;" +
                         "Cronograma :&nbsp;<INPUT type='checkbox' name='cronograma' value='ok'>&nbsp;&nbsp;&nbsp;" +
                         "Anexo :&nbsp;<INPUT type='checkbox' name='anexo' value='ok'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;" +
-                        "<a href='#J' onclick='barraProgreso(7);GenerarDocumentos()'><img src='"+request.getContextPath()+"/img/play2.jpg' alt='Generar Documentos' vspace='0' hspace='0' border='0' height='20'></a></b></td></tr>"+
+                        "<a href='#J' onclick='barraProgreso(7);GenerarDocumentos()'><img src='"+request.getContextPath()+"/img/play2.jpg' title='Generar Documentos' vspace='0' hspace='0' border='0' height='20'></a></b></td></tr>"+
                         "</table></td></tr>");
                     %>
                     <tr><td colspan="20" width="100%"><hr size="2"  align="center" ></td></tr>

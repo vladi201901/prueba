@@ -30,18 +30,8 @@ public class ProveedorAS {
         try
         {
             //Class.forName("com.ibm.as400.access.AS400JDBCDriver");
-            Class.forName(UtilFunciones.getParametro("DriverClass"));
-    
-//                          IBM - Produccion
-//            String url = "jdbc:as400://10.14.1.14";                            
-//            con = DriverManager.getConnection(url, "AGRWEB4", "AGRTOMCAT");  
-            
-//                          Produccion
-//            String url = "jdbc:as400://10.14.1.2";                            
-//            con = DriverManager.getConnection(url, "AGRWEB4", "AGRTOMCAT");  
-            
-//                          Desarrollo
-            //String url = "jdbc:as400://10.14.1.4";                           
+            Class.forName(UtilFunciones.getParametro("DriverClass"));    
+                                    
             String url = UtilFunciones.getParametro("DriverURL");
             String usuario = UtilFunciones.getParametro("usuarioDB");
             String password = UtilFunciones.getParametro("claveBD");

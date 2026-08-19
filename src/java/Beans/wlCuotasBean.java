@@ -24,6 +24,9 @@ public class wlCuotasBean {
     private String montoCuota;
     private String monedaCuotas;
     private int periodicidad;
+    private String segAgricola;
+    private String segDesgravamen;
+    private String asisTecnica;
     
     /** Creates a new instance of wlCuotasBean */
     
@@ -108,6 +111,48 @@ public class wlCuotasBean {
 
     public void setPeriodicidad(int periodicidad) {
         this.periodicidad = periodicidad;
+    }
+
+    /**
+     * @return the segAgricola
+     */
+    public String getSegAgricola() {
+        return segAgricola;
+    }
+
+    /**
+     * @param segAgricola the segAgricola to set
+     */
+    public void setSegAgricola(String segAgricola) {
+        this.segAgricola = segAgricola;
+    }
+
+    /**
+     * @return the segDesgravamen
+     */
+    public String getSegDesgravamen() {
+        return segDesgravamen;
+    }
+
+    /**
+     * @param segDesgravamen the segDesgravamen to set
+     */
+    public void setSegDesgravamen(String segDesgravamen) {
+        this.segDesgravamen = segDesgravamen;
+    }
+
+    /**
+     * @return the asisTecnica
+     */
+    public String getAsisTecnica() {
+        return asisTecnica;
+    }
+
+    /**
+     * @param asisTecnica the asisTecnica to set
+     */
+    public void setAsisTecnica(String asisTecnica) {
+        this.asisTecnica = asisTecnica;
     }
     
 }

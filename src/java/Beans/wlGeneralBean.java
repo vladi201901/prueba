@@ -28,6 +28,7 @@ public class wlGeneralBean {
     private wlCadenaArrayBean cadenas=null;
     private int flag;
     private String tieneCajero;
+    private int codPerfil;
     
     /** Creates a new instance of wlGeneralBean */
     public wlGeneralBean() {
@@ -127,6 +128,20 @@ public class wlGeneralBean {
 
     public void setTieneCajero(String tieneCajero) {
         this.tieneCajero = tieneCajero;
+    }
+
+    /**
+     * @return the codPerfil
+     */
+    public int getCodPerfil() {
+        return codPerfil;
+    }
+
+    /**
+     * @param codPerfil the codPerfil to set
+     */
+    public void setCodPerfil(int codPerfil) {
+        this.codPerfil = codPerfil;
     }
     
 }

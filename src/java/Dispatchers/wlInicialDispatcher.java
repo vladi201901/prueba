@@ -67,6 +67,7 @@ public class wlInicialDispatcher {
                 usr.setTipo_usuario(rs.getInt(7));
                 // Modificado x WLH, identificar si agencia tiene o no ventanilla, 23/11/2013
                 usr.setTieneCajero(rs.getString(8)!=null?rs.getString(8):"");
+                usr.setCodPerfil(rs.getInt(9));      //Actualización para dejar de consultar SQL(lista Operativos) 21/06/2022
             } else {
                 usr.setUsuario(usuario);
                 usr.setCodAgencia(0);
@@ -193,6 +194,7 @@ public class wlInicialDispatcher {
         int codAgencia = objUsuario.getCodAgencia();
         String codFuncionario = objUsuario.getCodFuncionario().trim();
         String codCear = objUsuario.getCodCear();
+        int codPerfil = objUsuario.getCodPerfil();
         int i_codCear =0;
         if(codCear!=null && codCear.trim().length()> 0 && !codCear.trim().equals("0")) {
             i_codCear = Integer.parseInt(codCear);
@@ -209,8 +211,9 @@ public class wlInicialDispatcher {
                 proc.setInt(1, codAgencia);
                 proc.setInt(2, i_codCear);
             } else {
-                esOperativo = Es_Asistente_Operativo(objUsuario.getUsuario());
-                if(esOperativo)     //  es un asistente operativo de agencia regional
+//                esOperativo = Es_Asistente_Operativo(objUsuario.getUsuario());                
+//                if(esOperativo)     //  es un asistente operativo de agencia regional     //Reemplazado por validación de Id de Perfil
+                if(codPerfil==2003)   //  es analista de operaciones
                 {
                     proc = conn.prepareCall("{ call "+ UtilFunciones.getParametro("AS_Esquema")+".SP_PD_OBTENERCADENAS_SELECT2(?) }");
                     proc.setInt(1, codAgencia);
@@ -387,7 +390,29 @@ public class wlInicialDispatcher {
                 integrante.setPoliza(rs.getString(38));
                 integrante.setSegAgricolaCompania(rs.getString(39));
                 integrante.setSegAgricolaPoliza(rs.getString(40));
-                                               
+                integrante.setMontoFifppa(rs.getFloat(41));
+                integrante.setMontoFifppaFormat(formateador.format((double)(rs.getFloat(41))));
+                integrante.setTasaPromocional(rs.getFloat(42));
+                integrante.setTasaPromocionalFormat(formateador.format((double)(rs.getFloat(42))));
+                
+                integrante.setTasaDesgravamen(rs.getFloat(43));
+                integrante.setTasaDesgravamenFormat(formateador.format((double)(rs.getFloat(43))));
+                integrante.setTasaAgricola(rs.getFloat(44));
+                
+                if(rs.getFloat(44) > 0)
+                {
+                    integrante.setTasaAgricolaFormat(formateador.format((double)(rs.getFloat(44)))+" %");
+                }
+                else
+                {
+                    integrante.setTasaAgricolaFormat("");
+                }
+                    
+                
+                
+                integrante.setEstadoCivil(rs.getString(45));
+//                System.out.println("----> Seguros: TasaDesgravamen="+rs.getFloat(43)+ "__" + formateador.format((double)(rs.getFloat(43))) +"...TasaAgricola="+rs.getFloat(44)+"..."+formateador.format((double)(rs.getFloat(44)))+"...");
+                
                 //                OBTENER PERIODICIDAD
                 proc = conn.prepareCall("{ call "+ UtilFunciones.getParametro("AS_Esquema")+".SP_PD_OBTENERDATOSXCLIENTE_SELECT2(?,?) }");
                 proc.setInt(1, codCadena);
@@ -434,45 +459,37 @@ public class wlInicialDispatcher {
                 String aux = integrante.getTipo_credito().trim();
                 float itf = ObtenerFactorITF(conn);
                 if((integrante.getTipo_credito()!=null)&&(!integrante.getTipo_credito().trim().equals(""))&&(integrante.getTipo_credito().trim().equals("MAT"))&& (numDesembolso==1))                
-                    sql4="select D.dlppnu, D.dlpccy, (D.dlpppm+D.dlpipm+ D.dlppia+ D.dlpimp + D.dlpcom), D.dlpppm, D.dlpipm, D.dlppia, " +
-                            "CASE WHEN D.dlpimp<>0 THEN D.dlpimp ELSE CASE WHEN (MOD(TRUNCATE(((D.DLPPPM+D.DLPIPM+D.DLPPIA - D.DLPAEX)*(" + itf + ")), 2)*100, 10)>=5) THEN TRUNCATE(((D.DLPPPM+D.DLPIPM+D.DLPPIA - D.DLPAEX)*0.00005),1)+0.05 ELSE TRUNCATE(((D.DLPPPM+D.DLPIPM+D.DLPPIA - D.DLPAEX)*0.00005),1) END END ITF, " +
-                            "D.dlppdy+2000, D.dlppdm, D.dlppdd, D.dlpcom, COALESCE(P.DLPPCR, 0) PERIODICIDAD " +
-                            "from agrcyfiles.dlpmtcro D left outer join agrcyfiles.pcrlp P on  P.DLPACC=D.DLPACC and P.dlppnu = D.dlppnu " +
-                            "where D.dlpacc="+integrante.getNumPrestamo()+" order by D.dlppnu";
+                    sql4="select D.dlppnu, D.dlpccy, (D.dlpppm + D.dlpipm + D.dlppia) MNTO_CUOTA, "
+                            + "D.dlpppm CAPITAL, D.dlpipm INTERES, D.dlppia MORA, "
+                            + "COALESCE((SELECT SUM(COALESCE(DLSAMT, 0)) "
+                            + "FROM AGRCYFILES.DLSDE K "
+                            + "WHERE K.DLSACC = D.DLPACC AND K.DLSPDY = D.dlppdy AND K.DLSPDM = D.dlppdm AND K.DLSPDD = D.dlppdd AND K.DLSTYP=1), 0) ITF, "
+                            + "D.dlppdy+2000, D.dlppdm, D.dlppdd, D.dlpcom, COALESCE(P.DLPPCR, 0) PERIODICIDAD, "
+                            + "COALESCE((SELECT DLSAMT FROM AGRCYFILES.DLSDE H WHERE H.DLSACC = D.DLPACC AND H.DLSPDY = D.dlppdy AND H.DLSPDM = D.dlppdm AND H.DLSPDD = D.dlppdd AND H.DLSTYP=3 AND H.DLSNAR='Seg.Agricola'), 0) SEG_AGRICOLA, "
+                            + "COALESCE((SELECT DLSAMT FROM AGRCYFILES.DLSDE I WHERE I.DLSACC = D.DLPACC AND I.DLSPDY = D.dlppdy AND I.DLSPDM = D.dlppdm AND I.DLSPDD = D.dlppdd AND I.DLSTYP=3 AND I.DLSNAR='Desgravamen'), 0) DESGRAVAMEN, "
+                            + "COALESCE((SELECT DLSAMT FROM AGRCYFILES.DLSDE J WHERE J.DLSACC = D.DLPACC AND J.DLSPDY = D.dlppdy AND J.DLSPDM = D.dlppdm AND J.DLSPDD = D.dlppdd AND J.DLSTYP=2), 0) ASISTEC "
+                            + "from agrcyfiles.dlpmtcro D left outer join agrcyfiles.pcrlp P on  P.DLPACC=D.DLPACC and P.dlppnu = D.dlppnu "
+                            + "where D.dlpacc="+integrante.getNumPrestamo()+" order by D.dlppnu";                                    
                 else
                     if((integrante.getTipo_credito()!=null)&&(!integrante.getTipo_credito().trim().equals(""))&&(integrante.getFlag_ITF()!=null)&&(!integrante.getFlag_ITF().trim().equals(""))&&(integrante.getFlag_ITF().trim().equalsIgnoreCase("S")))
-                        sql4="select D.dlppnu, D.dlpccy, (D.dlpppm+D.dlpipm+ D.dlppia + D.dlpcom), D.dlpppm, D.dlpipm, D.dlppia, 0, D.dlppdy+2000, " +
-                                "D.dlppdm, D.dlppdd, D.dlpcom, COALESCE(P.DLPPCR, 0) PERIODICIDAD " +
+                        sql4="select D.dlppnu, D.dlpccy, (D.dlpppm+D.dlpipm+ D.dlppia + D.dlpcom), D.dlpppm, D.dlpipm, D.dlppia, 0 ITF, D.dlppdy+2000, " +
+                                "D.dlppdm, D.dlppdd, D.dlpcom, COALESCE(P.DLPPCR, 0) PERIODICIDAD, " +
+                                "COALESCE((SELECT DLSAMT FROM AGRCYFILES.DLSDE H WHERE H.DLSACC = D.DLPACC AND H.DLSPDY = D.dlppdy AND H.DLSPDM = D.dlppdm AND H.DLSPDD = D.dlppdd AND H.DLSTYP=3 AND H.DLSNAR='Seg.Agricola'), 0) SEG_AGRICOLA, "
+                                + "COALESCE((SELECT DLSAMT FROM AGRCYFILES.DLSDE I WHERE I.DLSACC = D.DLPACC AND I.DLSPDY = D.dlppdy AND I.DLSPDM = D.dlppdm AND I.DLSPDD = D.dlppdd AND I.DLSTYP=3 AND I.DLSNAR='Desgravamen'), 0) DESGRAVAMEN, "
+                                + "COALESCE((SELECT DLSAMT FROM AGRCYFILES.DLSDE J WHERE J.DLSACC = D.DLPACC AND J.DLSPDY = D.dlppdy AND J.DLSPDM = D.dlppdm AND J.DLSPDD = D.dlppdd AND J.DLSTYP=2), 0) ASISTEC   " +
                                 "from agrcyfiles.dlpmt D left outer join agrcyfiles.pcrlp P on  P.DLPACC=D.DLPACC and P.dlppnu = D.dlppnu " +
                                 "where D.dlpacc="+integrante.getNumPrestamo()+" order by D.dlppnu";
                     else {
                     
-                    sql4="SELECT D.dlppnu, D.dlpccy, " +
-                            "CASE WHEN D.DLPIMP <> 0 " +
-                            "THEN (D.dlpppm+D.dlpipm+ D.dlppia+ D.dlpimp + D.dlpcom) " +
-                            "ELSE " +
-                                "CASE WHEN (MOD (TRUNCATE(((D.DLPPPM  +  D.DLPIPM  +  D.DLPPIA  - D.DLPAEX)*"+itf+"),2) * 100, 10) >= 5) THEN " +
-                                    "TRUNCATE(((D.DLPPPM  +  D.DLPIPM  +  D.DLPPIA  - D.DLPAEX)*0.00005),1) + 0.05 + " +
-                                    "D.dlpppm+D.dlpipm+ D.dlppia + D.dlpcom " +
-                                "ELSE " +
-                                    "TRUNCATE(((D.DLPPPM  +  D.DLPIPM  +  D.DLPPIA  - D.DLPAEX)*0.00005),1) + " +
-                                    "D.dlpppm+D.dlpipm+ D.dlppia + D.dlpcom " +
-                                "END " +
-                            "END, " +
-                          "D.dlpppm, D.dlpipm, D.dlppia, " +
-                            "CASE WHEN D.dlpimp <> 0 " +
-                            "THEN D.dlpimp " +
-                            "ELSE " +
-                                "CASE WHEN (MOD (TRUNCATE(((D.DLPPPM  +  D.DLPIPM  +  D.DLPPIA  - D.DLPAEX)*"+itf+"),2) * 100, 10) >= 5) THEN " +
-                                    "TRUNCATE(((D.DLPPPM  +  D.DLPIPM  +  D.DLPPIA  - D.DLPAEX)*0.00005),1) + 0.05 " +
-                                "ELSE " +
-                                    "TRUNCATE(((D.DLPPPM  +  D.DLPIPM  +  D.DLPPIA  - D.DLPAEX)*0.00005),1) " +
-                                "END " +
-                            "END, " +
-                          "D.dlppdy+2000, D.dlppdm, D.dlppdd, " +
-                          "D.dlpcom, COALESCE(P.DLPPCR, 0) PERIODICIDAD " +
-                          "from agrcyfiles.dlpmt D left outer join agrcyfiles.pcrlp P on  P.DLPACC=D.DLPACC and P.dlppnu = D.dlppnu " +
-                          "where D.dlpacc="+integrante.getNumPrestamo()+" order by D.dlppnu ";
+                    sql4="SELECT D.dlppnu, D.dlpccy, (D.dlpppm + D.dlpipm + D.dlppia) MNTO_CUOTA,  "
+                            + "D.dlpppm CAPITAL, D.dlpipm INTERES, D.dlppia MORA, "
+                            + "COALESCE((SELECT SUM(COALESCE(DLSAMT, 0)) FROM AGRCYFILES.DLSDE K WHERE K.DLSACC = D.DLPACC AND K.DLSPDY = D.dlppdy AND K.DLSPDM = D.dlppdm AND K.DLSPDD = D.dlppdd AND K.DLSTYP=1), 0) ITF, "
+                            + "D.dlppdy+2000, D.dlppdm, D.dlppdd, D.dlpcom, COALESCE(P.DLPPCR, 0) PERIODICIDAD, "
+                            + "COALESCE((SELECT DLSAMT FROM AGRCYFILES.DLSDE H WHERE H.DLSACC = D.DLPACC AND H.DLSPDY = D.dlppdy AND H.DLSPDM = D.dlppdm AND H.DLSPDD = D.dlppdd AND H.DLSTYP=3 AND H.DLSNAR='Seg.Agricola'), 0) SEG_AGRICOLA, "
+                            + "COALESCE((SELECT DLSAMT FROM AGRCYFILES.DLSDE I WHERE I.DLSACC = D.DLPACC AND I.DLSPDY = D.dlppdy AND I.DLSPDM = D.dlppdm AND I.DLSPDD = D.dlppdd AND I.DLSTYP=3 AND I.DLSNAR='Desgravamen'), 0) DESGRAVAMEN, "
+                            + "COALESCE((SELECT DLSAMT FROM AGRCYFILES.DLSDE J WHERE J.DLSACC = D.DLPACC AND J.DLSPDY = D.dlppdy AND J.DLSPDM = D.dlppdm AND J.DLSPDD = D.dlppdd AND J.DLSTYP=2), 0) ASISTEC   "
+                            + "from agrcyfiles.dlpmt D left outer join agrcyfiles.pcrlp P on  P.DLPACC=D.DLPACC and P.dlppnu = D.dlppnu "
+                            + "where D.dlpacc="+integrante.getNumPrestamo()+" order by D.dlppnu";
                     }
                 //MA: INVOCAR A LIBSTRP.SP_PD_OBTENERDATOSXCLIENTE_SELECT4(IN VI_QUERY VARCHAR(5000))
                 //rs4= stmt3.executeQuery(sql4);
@@ -489,6 +506,9 @@ public class wlInicialDispatcher {
                 double dtotalITF=0;
                 double dtotalOtros=0;
                 double dtotalCuota=0;
+                double dtotalSegAgricola=0;
+                double dtotalSegDesgrav=0;
+                double dtotalAsisTecnica=0;
                 
                 while(rs2.next()) {
                     cuota = new wlCuotasBean();
@@ -499,36 +519,58 @@ public class wlInicialDispatcher {
                     else
                         if(rs2.getString(2)!=null &&rs2.getString(2).equals("USD"))
                             cuota.setMonedaCuotas("DOLARES");
-                    if(integrante.getFlgPortes()!=null && integrante.getFlgPortes().trim().equals("2") && rs2.getFloat(11)==0)
-                        cuota.setMontoCuota(formateador.format((double)(rs2.getFloat(3) + integrante.getMntPortes())));
+                    
+//                    if(integrante.getFlgPortes()!=null && integrante.getFlgPortes().trim().equals("2") && rs2.getFloat(11)==0)
+//                        cuota.setMontoCuota(formateador.format((double)(rs2.getFloat(3) + integrante.getMntPortes())));
+//                    else
+//                        cuota.setMontoCuota(formateador.format((double)(rs2.getFloat(3))));
+                    if(integrante.getFlgPortes()!=null && integrante.getFlgPortes().trim().equals("2"))
+                        cuota.setMontoCuota(formateador.format((double)(rs2.getFloat(3) + integrante.getMntPortes() + rs2.getFloat(7) + rs2.getFloat(13) + rs2.getFloat(14) + rs2.getFloat(15))));
                     else
-                        cuota.setMontoCuota(formateador.format((double)(rs2.getFloat(3))));
+                        cuota.setMontoCuota(formateador.format((double)(rs2.getFloat(3)+ rs2.getFloat(7) + rs2.getFloat(13) + rs2.getFloat(14) + rs2.getFloat(15))));
+                    
                     cuota.setCapital(formateador.format((double)(rs2.getFloat(4))));
                     cuota.setInteres(formateador.format((double)(rs2.getFloat(5))));
                     cuota.setMora(formateador.format((double)(rs2.getFloat(6))));
                     cuota.setItf(formateador.format((double)(rs2.getFloat(7))));
 //                    cuota.setOtros("0.0");
                     cuota.setFechaVencimiento(FormateaFecha(rs2.getInt(10), rs2.getInt(9), rs2.getInt(8)));
-                    if(integrante.getFlgPortes()!=null && integrante.getFlgPortes().trim().equals("2") && rs2.getFloat(11)==0)
+                    
+//                    if(integrante.getFlgPortes()!=null && integrante.getFlgPortes().trim().equals("2") && rs2.getFloat(11)==0)
+                    if(integrante.getFlgPortes()!=null && integrante.getFlgPortes().trim().equals("2"))
                         cuota.setOtros(formateador.format((double)(integrante.getMntPortes())));
                     else
-                        cuota.setOtros(formateador.format((double)(rs2.getFloat(11))));
+                        cuota.setOtros(formateador.format(0));
+//                    cuota.setOtros(formateador.format((double)(rs2.getFloat(11))));
                     
-                    if(integrante.getFlgPortes()!=null && integrante.getFlgPortes().trim().equals("2") && rs2.getFloat(11)==0)
-                        dtotalCuota +=rs2.getFloat(3) + integrante.getMntPortes();
+//                    if(integrante.getFlgPortes()!=null && integrante.getFlgPortes().trim().equals("2") && rs2.getFloat(11)==0)
+                    if(integrante.getFlgPortes()!=null && integrante.getFlgPortes().trim().equals("2"))
+                        dtotalCuota +=rs2.getFloat(3) + integrante.getMntPortes() + rs2.getFloat(7) + rs2.getFloat(13) + rs2.getFloat(14) + rs2.getFloat(15);
                     else
-                        dtotalCuota +=rs2.getFloat(3);
+                        dtotalCuota +=rs2.getFloat(3) + rs2.getFloat(7) + rs2.getFloat(13) + rs2.getFloat(14) + rs2.getFloat(15);
+                    
                     dtotalCapital += rs2.getFloat(4);
                     dtotalInteres += rs2.getFloat(5);
                     dtotalMora += rs2.getFloat(6);
                     dtotalITF += rs2.getFloat(7);
 //                    dtotalOtros = 0;
-                    if(integrante.getFlgPortes()!=null && integrante.getFlgPortes().trim().equals("2") && rs2.getFloat(11)==0)
-                        dtotalOtros += rs2.getFloat(11) + integrante.getMntPortes();
+//                    if(integrante.getFlgPortes()!=null && integrante.getFlgPortes().trim().equals("2") && rs2.getFloat(11)==0)
+                    if(integrante.getFlgPortes()!=null && integrante.getFlgPortes().trim().equals("2"))
+//                        dtotalOtros += rs2.getFloat(11) + integrante.getMntPortes();
+                        dtotalOtros += integrante.getMntPortes();
                     else
-                        dtotalOtros += rs2.getFloat(11);
+//                        dtotalOtros += rs2.getFloat(11);
+                        dtotalOtros += 0;
                     
                     cuota.setPeriodicidad(rs2.getInt(12));
+                    
+                    cuota.setSegAgricola(formateador.format((double)(rs2.getFloat(13))));
+                    cuota.setSegDesgravamen(formateador.format((double)(rs2.getFloat(14))));
+                    cuota.setAsisTecnica(formateador.format((double)(rs2.getFloat(15))));
+                    
+                    dtotalSegAgricola += rs2.getFloat(13);
+                    dtotalSegDesgrav += rs2.getFloat(14);
+                    dtotalAsisTecnica += rs2.getFloat(15);
                     
                     cuotas.add(cuota);
                 }
@@ -543,6 +585,10 @@ public class wlInicialDispatcher {
                     cuota.setOtros(formateador.format(dtotalOtros));
                     cuota.setFechaVencimiento("Montos Totales");
                     cuota.setPeriodicidad(0);
+                    cuota.setSegAgricola(formateador.format(dtotalSegAgricola));
+                    cuota.setSegDesgravamen(formateador.format(dtotalSegDesgrav));
+                    cuota.setAsisTecnica(formateador.format(dtotalAsisTecnica));
+                    
                     cuotas.add(cuota);
                 }
                 
@@ -937,6 +983,30 @@ public class wlInicialDispatcher {
                 System.out.println("ERROR2 ("+UtilFunciones.FechaActual()+" - "+UtilFunciones.HoraActual()+"): PostDesembolsoPrint->wlInicialDispatcher->RegistraConsulta() : "+e.getMessage()+", "+e.getCause()+", "+e.getLocalizedMessage()+", "+e.getStackTrace()+", "+e.getClass());
             }
             System.out.println("ERROR ("+UtilFunciones.FechaActual()+" - "+UtilFunciones.HoraActual()+"): PostDesembolsoPrint->wlInicialDispatcher->RegistraConsulta() : "+e.getMessage());
+        }
+    }
+    
+        public void RegistraLogPrint(String usuario, String nombre, String numCredito, int numDesembolso, int flagOrdenPago, int flagLiquidacion, int flagCronograma, int flagHojaResumen) {
+        Statement stmt = null;
+        try {
+            conn = ProveedorSQL.getConnection();
+            stmt = conn.createStatement();
+            
+//            String fecha = UtilFunciones.FechaActual();
+//            String hora = UtilFunciones.HoraActual();
+            String sql="insert into PDLogImpresion (vUsuario, dFecha, dHora, vNombre, vNumCredito, iNumDesembolso, iOrden, iLiquidacion, iCronograma, iHojaResumen) " +
+                    "values('"+usuario.trim()+"', CONVERT (date, GETDATE()), CONVERT (time, GETDATE()), '"+nombre+"', '"+numCredito+"', "+numDesembolso+", "+flagOrdenPago+", "+flagLiquidacion+", "+flagCronograma+", "+flagHojaResumen+")";
+            stmt.executeUpdate(sql);
+            if(stmt!=null){ stmt.close();}
+            if(conn!=null){ conn.close();}
+        } catch(Exception e) {
+            try {
+                if(stmt!=null){ stmt.close();}
+                if(conn!=null){ conn.close();}
+            } catch(Exception e2) {
+                System.out.println("ERROR2 ("+UtilFunciones.FechaActual()+" - "+UtilFunciones.HoraActual()+"): PostDesembolsoPrint->wlInicialDispatcher->RegistraLogPrint() : "+e.getMessage()+", "+e.getCause()+", "+e.getLocalizedMessage()+", "+e.getStackTrace()+", "+e.getClass());
+            }
+            System.out.println("ERROR ("+UtilFunciones.FechaActual()+" - "+UtilFunciones.HoraActual()+"): PostDesembolsoPrint->wlInicialDispatcher->RegistraLogPrint() : "+e.getMessage());
         }
     }
     

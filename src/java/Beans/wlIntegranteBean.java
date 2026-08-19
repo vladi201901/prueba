@@ -107,6 +107,15 @@ public class wlIntegranteBean {
     private String poliza;
     private String SegAgricolaCompania;
     private String SegAgricolaPoliza;
+    private float montoFifppa;
+    private String montoFifppaFormat;
+    private float tasaPromocional;
+    private String tasaPromocionalFormat;
+    private float tasaDesgravamen;
+    private String tasaDesgravamenFormat;
+    private float tasaAgricola;
+    private String tasaAgricolaFormat;
+    private String estadoCivil;         //  1 SOLTERO  2 CASADO  3 DIVORCIADO  4 VIUDO   5 COHABITANDO
     
     /** Creates a new instance of wlIntegranteBean */
     public wlIntegranteBean() {
@@ -842,6 +851,132 @@ public class wlIntegranteBean {
      */
     public void setSegAgricolaPoliza(String SegAgricolaPoliza) {
         this.SegAgricolaPoliza = SegAgricolaPoliza;
+    }
+
+    /**
+     * @return the montoFifppa
+     */
+    public float getMontoFifppa() {
+        return montoFifppa;
+    }
+
+    /**
+     * @param montoFifppa the montoFifppa to set
+     */
+    public void setMontoFifppa(float montoFifppa) {
+        this.montoFifppa = montoFifppa;
+    }
+
+    /**
+     * @return the montoFifppaFormat
+     */
+    public String getMontoFifppaFormat() {
+        return montoFifppaFormat;
+    }
+
+    /**
+     * @param montoFifppaFormat the montoFifppaFormat to set
+     */
+    public void setMontoFifppaFormat(String montoFifppaFormat) {
+        this.montoFifppaFormat = montoFifppaFormat;
+    }
+
+    /**
+     * @return the tasaPromocional
+     */
+    public float getTasaPromocional() {
+        return tasaPromocional;
+    }
+
+    /**
+     * @param tasaPromocional the tasaPromocional to set
+     */
+    public void setTasaPromocional(float tasaPromocional) {
+        this.tasaPromocional = tasaPromocional;
+    }
+
+    /**
+     * @return the tasaPromocionalFormat
+     */
+    public String getTasaPromocionalFormat() {
+        return tasaPromocionalFormat;
+    }
+
+    /**
+     * @param tasaPromocionalFormat the tasaPromocionalFormat to set
+     */
+    public void setTasaPromocionalFormat(String tasaPromocionalFormat) {
+        this.tasaPromocionalFormat = tasaPromocionalFormat;
+    }
+
+    /**
+     * @return the tasaDesgravamen
+     */
+    public float getTasaDesgravamen() {
+        return tasaDesgravamen;
+    }
+
+    /**
+     * @param tasaDesgravamen the tasaDesgravamen to set
+     */
+    public void setTasaDesgravamen(float tasaDesgravamen) {
+        this.tasaDesgravamen = tasaDesgravamen;
+    }
+
+    /**
+     * @return the tasaDesgravamenFormat
+     */
+    public String getTasaDesgravamenFormat() {
+        return tasaDesgravamenFormat;
+    }
+
+    /**
+     * @param tasaDesgravamenFormat the tasaDesgravamenFormat to set
+     */
+    public void setTasaDesgravamenFormat(String tasaDesgravamenFormat) {
+        this.tasaDesgravamenFormat = tasaDesgravamenFormat;
+    }
+
+    /**
+     * @return the tasaAgricola
+     */
+    public float getTasaAgricola() {
+        return tasaAgricola;
+    }
+
+    /**
+     * @param tasaAgricola the tasaAgricola to set
+     */
+    public void setTasaAgricola(float tasaAgricola) {
+        this.tasaAgricola = tasaAgricola;
+    }
+
+    /**
+     * @return the tasaAgricolaFormat
+     */
+    public String getTasaAgricolaFormat() {
+        return tasaAgricolaFormat;
+    }
+
+    /**
+     * @param tasaAgricolaFormat the tasaAgricolaFormat to set
+     */
+    public void setTasaAgricolaFormat(String tasaAgricolaFormat) {
+        this.tasaAgricolaFormat = tasaAgricolaFormat;
+    }
+
+    /**
+     * @return the estadoCivil
+     */
+    public String getEstadoCivil() {
+        return estadoCivil;
+    }
+
+    /**
+     * @param estadoCivil the estadoCivil to set
+     */
+    public void setEstadoCivil(String estadoCivil) {
+        this.estadoCivil = estadoCivil;
     }
 
 

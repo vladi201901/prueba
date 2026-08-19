@@ -128,15 +128,12 @@ public class wlGeneraPrintServlet extends HttpServlet {
             for(int x=0; x<cadenasXPrint.size(); x++) {
                 i_cadena = cadenasXPrint.getwlCadenaBean(x).getCodigo();
                 i_desembolso = cadenasXPrint.getwlCadenaBean(x).getNumDesembolso();
-                
-//                clientes = new wlIntegranteArrayBean();
-//                clientes = new wlInicialDispatcher().ObtenerDatosXCliente(i_cadena, i_desembolso);
-//                System.out.println("-->ORDEN DE PAGO: wlGeneraPrintServlet-->A 001");
                 clientes = objDispatcher.ObtenerDatosXCliente(i_cadena, i_desembolso, usuario);                                                   
-//                System.out.println("-->ORDEN DE PAGO: wlGeneraPrintServlet-->A 002");
+
                 if(clientes!=null && clientes.size()>0) {
                     
-                    String msg = "", msgLugarDePago="";
+                    String msg = "";
+//                    String msg = "", msgLugarDePago="";
                     wlIntegranteBean cliente = null;
                     
                     String res;
@@ -145,8 +142,7 @@ public class wlGeneraPrintServlet extends HttpServlet {
                     float otrosDetalleDesembolso=0;
                     boolean flag_ModificacionDeFlags=false; //  indica si se mando a imprimir algun documento de los pendientes del cliente
                     int esSoloVentanilla = 0;
-//                        Font arial_normal = new Font(Font.getFamily("ARIAL"), 9);
-//                        Font arial_negrita = new Font(Font.getFamily("ARIAL"), 9, Font.BOLD);
+
                     for(int i=0; i<clientes.size(); i++) {
                         cliente = new wlIntegranteBean();
                         cliente = clientes.getwlIntegranteBean(i);  
@@ -157,17 +153,10 @@ public class wlGeneraPrintServlet extends HttpServlet {
                         flag_Cronograma=cliente.getFlag_Cronograma();
                         flag_Anexo=cliente.getFlag_Anexo();
                         flag_ModificacionDeFlags=false;
-                        
-                        // Obtenemos el mensaje generico que se va a mostrar al pie de la OP, CR y LI, AGRWLH, 30/08/2014
-//                        System.out.println("-->ORDEN DE PAGO: wlGeneraPrintServlet-->A 003");
-                        msgLugarDePago = objDispatcher.Obtener_Mensaje_Generico(cliente.getEsXVentanillaObligatorio());
-//                        System.out.println("-->ORDEN DE PAGO: wlGeneraPrintServlet-->A 004  1:"+orden+"-2:"+flag_OrdenPago+"-3:"+cliente.getEsVentanilla());
-                        
-//                        esSoloVentanilla = objDispatcher.esSoloVentanilla(cliente.getUsuario(), cliente.getClienteDistrito());
-                        System.out.println("-->esSoloVentanilla:"+cliente.getUbigeoCliente()+":"+cliente.getClienteDistrito());
+
                         //  EsVentanilla = 95 -> INDICA QUE ES TRANSFERENCIA, ENTONCES NO SE GENERA ORDEN DE PAGO.
-                        if(orden!=null && orden.trim().equals("ok") && (flag_OrdenPago==0) && (cliente.getEsVentanilla() != 95) && (cliente.getEsVentanilla() != 13)) {
-//                            System.out.println("-->ORDEN DE PAGO: wlGeneraPrintServlet-->A 005");
+                        if(orden!=null && orden.trim().equals("ok") && (flag_OrdenPago==0) && (cliente.getEsVentanilla() != 95) && (cliente.getEsVentanilla() != 13)) 
+                        {
                             flag_docsGeneradosXSolicitud++;
                             flag_OrdenPago=1;
                             flag_ModificacionDeFlags = true;
@@ -185,24 +174,22 @@ public class wlGeneraPrintServlet extends HttpServlet {
                                     
                             if(cliente.getEsVentanilla() != 10)
                             {
-//                                System.out.println("-->ORDEN DE PAGO: wlGeneraPrintServlet-->A 006");
                                 document.add(new Paragraph(" ", arial_normal));
                                 document.add(new Paragraph(msg, arial_negrita));
-                                document.add(new Paragraph("                                                                            Banco : "+cliente.getNumBanco(), arial_normal));
+                                document.add(new Paragraph("                                                                 Financiamiento Banco: "+cliente.getNumBanco(), arial_normal));
 
-                                myPhrase = new Phrase("Nombre/Razon Soc. : ", arial_normal);
+                                myPhrase = new Phrase("Nombre/Razón Social : ", arial_normal);
                                 myPhrase.add(new Phrase(cliente.getNombCliente().trim(), arial_negrita));
                                 document.add(myPhrase);
                                 document.add(new Paragraph("Doc. Identidad ...... : "+cliente.getTipoDocumento().trim()+" "+cliente.getNumDocumento().trim()+
                                         "                                                                 MONTO NETO A COBRAR "+cliente.getMoneda()+"    "+cliente.getS_montoFormateado().trim().substring(0, cliente.getS_montoFormateado().trim().indexOf(".")+1)+decimales, arial_normal));
                                 res_aux = res != null?res.toUpperCase():"-";
                                 document.add(new Paragraph("En letras ...... : "+res_aux+" CON "+decimales+"/100", arial_normal));
-                                document.add(new Paragraph(" ", arial_normal));
                                 document.add(new Paragraph("FECHA PARA HACER EFECTIVO EL COBRO : "+cliente.getFechaDeCobro().trim(), arial_negrita));
     //                                document.add(new Paragraph("Banco ....................:   BANCO DE LA NACION", arial_normal));
     //                                document.add(new Paragraph("Oficina de Cobro .....:   "+cliente.getNomOficinaDeCobro(), arial_normal));
     //                                document.add(new Paragraph("Dirección ................:   "+cliente.getDirecOficinaDeCobro(), arial_normal));
-                                document.add(new Paragraph(" ", arial_normal));
+//                                document.add(new Paragraph(" ", arial_normal));
                                 document.add(new Paragraph("                                                                                    DESEMBOLSO CONFORME : _________________________", arial_normal));
                                 document.add(new Paragraph("                                                                                                                                                 Firma del Titular", arial_normal));
                                 document.add(new Paragraph("Número de Control : "+cliente.getNumOrdenPago()+"                                                                                        Comprobante para :", arial_normal));
@@ -210,164 +197,79 @@ public class wlGeneraPrintServlet extends HttpServlet {
 //                                document.add(new Paragraph(" ", arial_normal));
                                 document.add(new Paragraph("   R.U.C.   20504565794", arial_normal));
                                 document.add(new Paragraph(" ", arial_normal));
-                                // Modificado x WLH, cambiar el mensaje, dependiendo si se tiene ventanilla o no, 23/11/2013
-//                                if(objUsuario.getTieneCajero().equals("V"))
-//                                    document.add(new Paragraph("Amigo productor, Ud. tiene 30 días calendario para hacer efectivo su desembolso; de no hacerlo, este crédito será anulado. Para hacer efectivo el cobro y hacer sus pagos, puede acercarse a las ventanillas de nuestra "+ objUsuario.getNomAgencia() +" de lunes a viernes en horario corrido de 9 am. a 6 pm. y sábados de 9 am. a 1 pm.", arial_negrita));
-//                                else
-//                                    document.add(new Paragraph("Amigo productor, Ud. tiene 30 días calendario para hacer efectivo su desembolso; de no hacerlo, este crédito será anulado. Para hacer efectivo el cobro, puede acercarse a cualquier oficina del Banco de la Nación a nivel nacional.", arial_negrita));                            
-                                 // Comentado x WLH, se cambiará el mensaje, dependiendo si ubigeo del cliente se encuentra registrado en tabla AGTAB '70', donde se encuentra
-                                 // la relación de distritos que son atendidos exclusivamente por nuestras ventanillas, 30/08/2014 (Requerimiento de Juan Espinoza, Luisa Baca y Stephanie Vucetich)
-//                                 document.add(new Paragraph("Amigo productor, Ud. tiene 15 días calendario para hacer efectivo su desembolso; de no hacerlo, este crédito será anulado. " + msgLugarDePago, arial_negrita));
-                                
-                                // Cambio de mensaje, se esta unificando el mensaje para los creditos que salen por ventanilla, requerido por Carlos Ginoccio, mail de Yossy Garcia, 04/12/2015
-                                if(cliente.getEsVentanilla()==10)   //  Es ventanilla
-                                {
-                                    myPhrase1 = new Phrase("CENTRO DE COBRO DE ÓRDENES DE PAGO: ", arial_negrita );
-                                    myPhrase1.add(new Phrase("Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO.", arial_normal));
-                                    document.add(myPhrase1);
-                                    
-                                    myPhrase2 = new Phrase("CENTROS DE PAGOS DE CUOTAS: ", arial_negrita );
-                                    myPhrase2.add(new Phrase("AGROBANCO, BCP, Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC.", arial_normal));
-                                    document.add(myPhrase2);
-                                    
-//                                    document.add(new Paragraph("Amigo Productor: Para tu comodidad ahora puedes pagar tus cuotas en las oficinas de: BCP, Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC. ", arial_negrita));
-//                                    document.add(new Paragraph("Recuerda: Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO. ", arial_negrita));
-                                }
-                                else
-                                {
-                                    document.add(new Paragraph(msgLugarDePago, arial_negrita));
-                                }
                                 
                                 if(cliente.getIAnhoDesembolso()>2015)
                                 {
-                                    document.add(new Paragraph("Si tienes más de un préstamo y realizas tu pago en el BN, indica el NÚMERO de DNI y de PRÉSTAMO, que deseas pagar, el mismo que lo ubicas en tu orden o cronograma de pagos.", arial_negrita_8));
-                                    document.add(new Paragraph("IMPORTANTE: Ud. tiene 15 días calendario para hacer efectivo su desembolso; de no hacerlo, este crédito será anulado. ", arial_negrita_8));
+                                    document.add(new Paragraph("IMPORTANTE: tiene 15 días calendario para cobrar el desembolso, de no hacerlo, la orden de pago será anulada.", arial_negrita_8));
+                                    document.add(new Paragraph("Podrás realizar tus pagos en cualquier ventanilla del BANCO DE LA NACIÓN (BN) o BANCO DE CRÉDITO DEL PERÚ (BCP), sólo deberás presentar el número del DNI o RUC.", arial_negrita_8));
+                                    document.add(new Paragraph("Si tienes más de un préstamo y realizas tu pago en el BANCO DE LA NACIÓN, podrás indicar el número del DNI y el número de CRÉDITO que deseas pagar.", arial_negrita_8));
+                                    document.add(new Paragraph("El número de crédito está en la orden de pago o en el cronograma de pagos.  Los pagos deben realizarse solo en los Bancos indicados, BAJO NINGUNA CIRCUNSTANCIA ENTREGUES DINERO A NUESTROS COLABORADORES O A TERCERAS PERSONAS.", arial_negrita_8));
                                 }                                    
                                 else
                                     document.add(new Paragraph("IMPORTANTE: Ud. tiene 30 días calendario para hacer efectivo su desembolso; de no hacerlo, este crédito será anulado. ", arial_negrita));
-                                
-                                
-//                                System.out.println("-->ORDEN DE PAGO: wlGeneraPrintServlet-->A 007");
                             }
-                            
-//                            System.out.println("-->ORDEN DE PAGO: wlGeneraPrintServlet-->A 008");
-                            
-//                            document.add(new Paragraph(" ", arial_normal));
+
                             document.add(new Paragraph(" ", arial_normal));
                             document.add(new Paragraph(msg, arial_negrita));
-                            document.add(new Paragraph("                                                                            Banco : "+cliente.getNumBanco(), arial_normal));
-                            myPhrase = new Phrase("Nombre/Razon Soc. : ", arial_normal);
+                            document.add(new Paragraph("                                                                 Financiamiento Banco: "+cliente.getNumBanco(), arial_normal));
+                            myPhrase = new Phrase("Nombre/Razón Social : ", arial_normal);
                             myPhrase.add(new Phrase(cliente.getNombCliente().trim(), arial_negrita));
                             document.add(myPhrase);
                             document.add(new Paragraph("Doc. Identidad ...... : "+cliente.getTipoDocumento().trim()+" "+cliente.getNumDocumento().trim()+
                                     "                                                                 MONTO NETO A COBRAR "+cliente.getMoneda()+"      "+cliente.getS_montoFormateado().trim().substring(0, cliente.getS_montoFormateado().trim().indexOf(".")+1)+decimales, arial_normal));
                             res_aux = res != null?res.toUpperCase():"-";
                             document.add(new Paragraph("En letras ...... : "+res_aux+" CON "+decimales+"/100", arial_normal));
-                            document.add(new Paragraph(" ", arial_negrita));
+//                            document.add(new Paragraph(" ", arial_negrita));
                             document.add(new Paragraph("FECHA PARA HACER EFECTIVO EL COBRO : "+cliente.getFechaDeCobro().trim()+"                                           Clave Seguridad : "+cliente.getSClave(), arial_negrita));
 //                                document.add(new Paragraph("Banco ....................:   BANCO DE LA NACION", arial_normal));
 //                                document.add(new Paragraph("Oficina de Cobro .....:   "+cliente.getNomOficinaDeCobro(), arial_normal));
 //                                document.add(new Paragraph("Dirección ................:   "+cliente.getDirecOficinaDeCobro(), arial_normal));
-                            document.add(new Paragraph(" ", arial_negrita));
+//                            document.add(new Paragraph(" ", arial_negrita));
                             document.add(new Paragraph("Número de Control : "+cliente.getNumOrdenPago()+"                                                                                           Comprobante para :", arial_normal));
                             document.add(new Paragraph("Hecho por "+usuario.trim()+"   "+cliente.getFechaImpresionOP().trim()+" - "+cliente.getHoraImpresionOP().trim()+"                                                                                   CLIENTE", arial_normal));
 //                            document.add(new Paragraph(" ", arial_normal));
                             document.add(new Paragraph("   R.U.C.   20504565794", arial_normal));
                             document.add(new Paragraph(" ", arial_negrita));
                             
-                            
-                            // Cambio de mensaje, se esta unificando el mensaje para los creditos que salen por ventanilla, requerido por Carlos Ginoccio, mail de Yossy Garcia, 04/12/2015
-                                if(cliente.getEsVentanilla()==10)
-                                {
-//                                    ver 1.0
-//                                    document.add(new Paragraph("Amigo Productor: Para tu comodidad ahora puedes pagar tus cuotas en las oficinas de: BCP, Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC. ", arial_negrita));
-//                                    document.add(new Paragraph("Recuerda: Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO. ", arial_negrita));
-//                                    ver 2.0
-//                                    myPhrase1 = new Phrase("CENTRO DE COBRO DE ORDENES DE PAGO: ", arial_negrita );
-//                                    myPhrase1.add(new Phrase("Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO.", arial_normal));
-//                                    document.add(myPhrase1);
-//                                    document.add(new Paragraph(" ", arial_normal));
-//                                    myPhrase2 = new Phrase("CENTROS DE PAGOS DE CUOTAS: ", arial_negrita );
-//                                    myPhrase2.add(new Phrase("AGROBANCO, BCP, Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC.", arial_normal));
-//                                    document.add(myPhrase2);
-//                                    ver 3.0
-                                    document.add(new Paragraph("¿DÓNDE PUEDO COBRAR ESTA ORDEN DE PAGO?", arial_negrita));
-                                    document.add(new Paragraph("Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO.", arial_normal));
-                                    document.add(new Paragraph("¿DÓNDE PUEDO PAGAR LAS CUOTAS DE MI CRÉDITO?", arial_negrita));
-                                    document.add(new Paragraph("Puedes pagar tus cuotas en CUALQUIER VENTANILLA de AGROBANCO, Banco de Crédito del Perú (BCP), Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC.", arial_normal));
-                                    
-                                }
-                                else
-                                {
-                                    document.add(new Paragraph(msgLugarDePago, arial_negrita));
-                                }                                                            
-                            
-//                            System.out.println("-->ORDEN DE PAGO: wlGeneraPrintServlet-->A 010");
-                            
                             if(cliente.getIAnhoDesembolso()>2015)
                             {
-                                document.add(new Paragraph("Si tienes más de un préstamo y realizas tu pago en el BN, indica el NÚMERO de DNI y de PRÉSTAMO, que deseas pagar, el mismo que lo ubicas en tu orden o cronograma de pagos.", arial_negrita_8));
-                                document.add(new Paragraph("IMPORTANTE: Ud. tiene 15 días calendario para hacer efectivo su desembolso; de no hacerlo, este crédito será anulado. ", arial_negrita_8));
+                                document.add(new Paragraph("IMPORTANTE: tiene 15 días calendario para cobrar el desembolso, de no hacerlo, la orden de pago será anulada.", arial_negrita_8));
+                                document.add(new Paragraph("Podrás realizar tus pagos en cualquier ventanilla del BANCO DE LA NACIÓN (BN) o BANCO DE CRÉDITO DEL PERÚ (BCP), sólo deberás presentar el número del DNI o RUC.", arial_negrita_8));
+                                document.add(new Paragraph("Si tienes más de un préstamo y realizas tu pago en el BANCO DE LA NACIÓN, podrás indicar el número del DNI y el número de CRÉDITO que deseas pagar.", arial_negrita_8));
+                                document.add(new Paragraph("El número de crédito está en la orden de pago o en el cronograma de pagos.  Los pagos deben realizarse solo en los Bancos indicados, BAJO NINGUNA CIRCUNSTANCIA ENTREGUES DINERO A NUESTROS COLABORADORES O A TERCERAS PERSONAS.", arial_negrita_8));
                             }  
                             else
                                 document.add(new Paragraph("IMPORTANTE: Ud. tiene 30 días calendario para hacer efectivo su desembolso; de no hacerlo, este crédito será anulado. ", arial_negrita));
-
-
                                                             
-//                            document.add(new Paragraph(" ", arial_normal));
                             document.add(new Paragraph(" ", arial_normal));
                             document.add(new Paragraph(msg, arial_negrita));
-                            document.add(new Paragraph("                                                                            Banco : "+cliente.getNumBanco(), arial_normal));
-                            myPhrase = new Phrase("Nombre/Razon Soc. : ", arial_normal);
+                            document.add(new Paragraph("                                                                 Financiamiento Banco: "+cliente.getNumBanco(), arial_normal));
+                            myPhrase = new Phrase("Nombre/Razón Social : ", arial_normal);
                             myPhrase.add(new Phrase(cliente.getNombCliente().trim(), arial_negrita));
                             document.add(myPhrase);
                             document.add(new Paragraph("Doc. Identidad ...... : "+cliente.getTipoDocumento().trim()+" "+cliente.getNumDocumento().trim()+
                                     "                                                                 MONTO NETO A COBRAR "+cliente.getMoneda()+"      "+cliente.getS_montoFormateado().trim().substring(0, cliente.getS_montoFormateado().trim().indexOf(".")+1)+decimales, arial_normal));
                             res_aux = res != null?res.toUpperCase():"-";
                             document.add(new Paragraph("En letras ...... : "+res_aux+" CON "+decimales+"/100", arial_normal));
-                            document.add(new Paragraph(" ", arial_normal));
                             document.add(new Paragraph("FECHA PARA HACER EFECTIVO EL COBRO : "+cliente.getFechaDeCobro().trim(), arial_negrita));
-//                                document.add(new Paragraph("Banco ....................:   BANCO DE LA NACION", arial_normal));
-//                                document.add(new Paragraph("Oficina de Cobro .....:   "+cliente.getNomOficinaDeCobro(), arial_normal));
-//                                document.add(new Paragraph("Dirección ................:   "+cliente.getDirecOficinaDeCobro(), arial_normal));
-                            document.add(new Paragraph(" ", arial_normal));
-                            document.add(new Paragraph("                                                                                    RECIBI O.P. CONFORME : ___________________________", arial_negrita));
+//                            document.add(new Paragraph("Banco ....................:   BANCO DE LA NACION", arial_normal));
+//                            document.add(new Paragraph("Oficina de Cobro .....:   "+cliente.getNomOficinaDeCobro(), arial_normal));
+//                            document.add(new Paragraph("Dirección ................:   "+cliente.getDirecOficinaDeCobro(), arial_normal));
+//                            document.add(new Paragraph(" ", arial_normal));
+                            document.add(new Paragraph("                                                                                    RECIBI ORDEN DE PAGO CONFORME : ___________________________", arial_negrita));
                             document.add(new Paragraph("                                                                                                                                              Firma del Titular", arial_normal));
                             document.add(new Paragraph("Número de Control : "+cliente.getNumOrdenPago()+"                                                                                    Comprobante para :", arial_normal));
                             document.add(new Paragraph("Hecho por "+usuario.trim()+"   "+cliente.getFechaImpresionOP().trim()+" - "+cliente.getHoraImpresionOP().trim()+"                                                                         AGROBANCO", arial_normal));
 //                            document.add(new Paragraph(" ", arial_negrita));
                             document.add(new Paragraph("   R.U.C.   20504565794", arial_normal));
-                            document.add(new Paragraph(" ", arial_negrita));
-                            
-                            
-                            // Cambio de mensaje, se esta unificando el mensaje para los creditos que salen por ventanilla, requerido por Carlos Ginoccio, mail de Yossy Garcia, 04/12/2015
-                                if(cliente.getEsVentanilla()==10)
-                                {
-//                                    document.add(new Paragraph("Amigo Productor: Para tu comodidad ahora puedes pagar tus cuotas en las oficinas de: BCP, Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC. ", arial_negrita));
-//                                    document.add(new Paragraph("Recuerda: Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO. ", arial_negrita));
-//                                    myPhrase1 = new Phrase("CENTRO DE COBRO DE ORDENES DE PAGO: ", arial_negrita );
-//                                    myPhrase1.add(new Phrase("Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO.", arial_normal));
-//                                    document.add(myPhrase1);
-//                                    document.add(new Paragraph(" ", arial_normal));
-//                                    myPhrase2 = new Phrase("CENTROS DE PAGOS DE CUOTAS: ", arial_negrita );
-//                                    myPhrase2.add(new Phrase("AGROBANCO, BCP, Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC.", arial_normal));
-//                                    document.add(myPhrase2);
-//                                      ver 3.0
-                                    document.add(new Paragraph("¿DÓNDE PUEDO COBRAR ESTA ORDEN DE PAGO?", arial_negrita));
-                                    document.add(new Paragraph("Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO.", arial_normal));
-                                    document.add(new Paragraph("¿DÓNDE PUEDO PAGAR LAS CUOTAS DE MI CRÉDITO?", arial_negrita));
-                                    document.add(new Paragraph("Puedes pagar tus cuotas en CUALQUIER VENTANILLA de AGROBANCO, Banco de Crédito del Perú (BCP), Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC.", arial_normal));
-                                                                      
-                                }
-                                else
-                                {
-                                    document.add(new Paragraph(msgLugarDePago, arial_negrita));
-                                }                                                            
+                            document.add(new Paragraph(" ", arial_negrita));                                                                                                          
                             
                             if(cliente.getIAnhoDesembolso()>2015)
                             {
-                                document.add(new Paragraph("Si tienes más de un préstamo y realizas tu pago en el BN, indica el NÚMERO de DNI y de PRÉSTAMO, que deseas pagar, el mismo que lo ubicas en tu orden o cronograma de pagos.", arial_negrita_8));
-                                document.add(new Paragraph("IMPORTANTE: Ud. tiene 15 días calendario para hacer efectivo su desembolso; de no hacerlo, este crédito será anulado. ", arial_negrita_8));
+                                document.add(new Paragraph("IMPORTANTE: tiene 15 días calendario para cobrar el desembolso, de no hacerlo, la orden de pago será anulada.", arial_negrita_8));
+                                document.add(new Paragraph("Podrás realizar tus pagos en cualquier ventanilla del BANCO DE LA NACIÓN (BN) o BANCO DE CRÉDITO DEL PERÚ (BCP), sólo deberás presentar el número del DNI o RUC.", arial_negrita_8));
+                                document.add(new Paragraph("Si tienes más de un préstamo y realizas tu pago en el BANCO DE LA NACIÓN, podrás indicar el número del DNI y el número de CRÉDITO que deseas pagar.", arial_negrita_8));
+                                document.add(new Paragraph("El número de crédito está en la orden de pago o en el cronograma de pagos.  Los pagos deben realizarse solo en los Bancos indicados, BAJO NINGUNA CIRCUNSTANCIA ENTREGUES DINERO A NUESTROS COLABORADORES O A TERCERAS PERSONAS.", arial_negrita_8));
                             }  
                             else
                                 document.add(new Paragraph("IMPORTANTE: Ud. tiene 30 días calendario para hacer efectivo su desembolso; de no hacerlo, este crédito será anulado. ", arial_negrita));
@@ -388,9 +290,10 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             flag_docsGeneradosXSolicitud++;
                             flag_Liquidacion=1;
                             flag_ModificacionDeFlags = true;
-                            document.add(new Paragraph("                                                                          LIQUIDACION DE DESEMBOLSO ", arial_negrita));
-                            document.add(new Paragraph("                                                                                 PRÉSTAMO EN  "+cliente.getNomMoneda(), arial_negrita));
-                            document.add(new Paragraph("Nombre .........................: "+cliente.getNombCliente(), arial_normal));
+                            document.add(new Paragraph("                                                              LIQUIDACIÓN DE DESEMBOLSO PRÉSTAMO EN "+cliente.getNomMoneda(), arial_negrita));
+                            document.add(new Paragraph(" ", arial_negrita));
+//                            document.add(new Paragraph("                                                                                 PRÉSTAMO EN  "+cliente.getNomMoneda(), arial_negrita));  //Cambio por FIFPPA 202005
+                            document.add(new Paragraph("Nombre/Razón Social ....: "+cliente.getNombCliente(), arial_normal));
                             document.add(new Paragraph("Doc. Identidad ...............: "+cliente.getTipoDocumento().trim()+" "+cliente.getNumDocumento().trim(), arial_normal));
                             document.add(new Paragraph("Dirección .......................: "+cliente.getDirecCliente(), arial_normal));
                             document.add(new Paragraph("Compañia de Seguros ..: "+cliente.getCompAseguradora(), arial_normal));
@@ -401,8 +304,8 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             PdfPCell celda1 = new PdfPCell(new Paragraph(" Préstamo N°. "+cliente.getTipoMoneda()+" - "+cliente.getNumPrestamo(), arial_normal));
                             celda1.setColspan(3);
                             table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph(" Fecha Desembolso .... : "+cliente.getFechaDeCobro(), arial_normal));                            
-//                            celda1 = new PdfPCell(new Paragraph(" Fecha Desembolso .... : 09/03/2020", arial_normal));
+//                            celda1 = new PdfPCell(new Paragraph(" Fecha Desembolso ........ : "+cliente.getFechaDeCobro(), arial_normal));                            
+                            celda1 = new PdfPCell(new Paragraph(" Fecha Desembolso .... :17/08/2026", arial_normal)); 
                             celda1.setColspan(2);
                             table.addCell(celda1);
                             
@@ -412,21 +315,21 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             celda1 = new PdfPCell(new Paragraph(cliente.getS_montoDesembolsoFormateado()+"   ", arial_normal));
                             celda1.setHorizontalAlignment(Element.ALIGN_RIGHT);
                             table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph(" Fecha Vencimiento ... : "+cliente.getFechaVencimiento(), arial_normal));
+                            celda1 = new PdfPCell(new Paragraph(" Fecha Vencimiento ........ : "+cliente.getFechaVencimiento(), arial_normal));
                             celda1.setColspan(2);
                             table.addCell(celda1);
                             
                             celda1 = new PdfPCell(new Paragraph("", arial_normal));
                             celda1.setColspan(3);
                             table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph(" Int. Compensatorio .... : "+cliente.getTasaIntCompenFormateado()+" % TEA", arial_normal));
+                            celda1 = new PdfPCell(new Paragraph(" Tasa Int. Compensatorio : "+cliente.getTasaIntCompenFormateado()+" % TEA", arial_normal));
                             celda1.setColspan(2);
                             table.addCell(celda1);
                             
                             celda1 = new PdfPCell(new Paragraph("", arial_normal));
                             celda1.setColspan(3);
                             table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph(" Tasa Int. Mora ........... : "+cliente.getTasaIntMoratFormateado()+" % TEA", arial_normal));
+                            celda1 = new PdfPCell(new Paragraph(" Tasa Int. Moratorio ........ : "+cliente.getTasaIntMoratFormateado()+" % TEA", arial_normal));
                             celda1.setColspan(2);
                             table.addCell(celda1);
                             
@@ -482,11 +385,11 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             celda1 = new PdfPCell(new Paragraph(formateador.format((double)(otrosDetalleDesembolso))+"   ", arial_normal));
                             celda1.setHorizontalAlignment(Element.ALIGN_RIGHT);
                             table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph(" Capital Adeudado ( "+cliente.getMoneda()+" ) : "+cliente.getCapitalAdeudado(), arial_normal));
+                            celda1 = new PdfPCell(new Paragraph(" Capital Préstamo ( "+cliente.getMoneda()+" ) : "+cliente.getCapitalAdeudado(), arial_normal));
                             celda1.setColspan(2);
                             table.addCell(celda1);
                             
-                            celda1 = new PdfPCell(new Paragraph("Neto Recibido en Efectivo   ( "+cliente.getMoneda()+" ) :", arial_normal));
+                            celda1 = new PdfPCell(new Paragraph("Monto Neto Recibido en Efectivo   ( "+cliente.getMoneda()+" ) :", arial_normal));
                             celda1.setColspan(2);
                             table.addCell(celda1);
 //                            celda1 = new PdfPCell(new Paragraph(cliente.getNetoRecibidoCalculadoFormateado().trim().substring(0, cliente.getNetoRecibidoCalculadoFormateado().trim().indexOf(".")+1)+decimales+"   ", arial_normal));
@@ -501,15 +404,17 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             
                             document.add(new Paragraph("Hecho por  _______________________________________ ", arial_normal));
                             document.add(new Paragraph(" ", arial_normal));
-                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   "+UtilFunciones.FechaActual()+"                                             CLIENTE", arial_normal));
-//                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   09/03/2020                                             CLIENTE", arial_normal));
+//                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   "+UtilFunciones.FechaActual()+"                                             CLIENTE", arial_normal));
+                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -  24/07/2026                                             CLIENTE", arial_normal));
                             
                             document.add(new Paragraph(" ", arial_normal));
                             document.add(new Paragraph(" ", arial_normal));
                             document.add(new Paragraph(" ", arial_normal));
-                            document.add(new Paragraph("                                                                          LIQUIDACION DE DESEMBOLSO ", arial_negrita));
-                            document.add(new Paragraph("                                                                                 PRÉSTAMO EN  "+cliente.getNomMoneda(), arial_negrita));
-                            document.add(new Paragraph("Nombre .........................: "+cliente.getNombCliente(), arial_normal));
+                            document.add(new Paragraph("                                                              LIQUIDACIÓN DE DESEMBOLSO PRÉSTAMO EN "+cliente.getNomMoneda(), arial_negrita));
+                            document.add(new Paragraph(" ", arial_negrita));
+//                            document.add(new Paragraph("                                                                          LIQUIDACION DE DESEMBOLSO ", arial_negrita));
+//                            document.add(new Paragraph("                                                                                 PRÉSTAMO EN  "+cliente.getNomMoneda(), arial_negrita));
+                            document.add(new Paragraph("Nombre/Razón Social ....: "+cliente.getNombCliente(), arial_normal));
                             document.add(new Paragraph("Doc. Identidad ...............: "+cliente.getTipoDocumento().trim()+" "+cliente.getNumDocumento().trim(), arial_normal));
                             document.add(new Paragraph("Dirección .......................: "+cliente.getDirecCliente(), arial_normal));
                             document.add(new Paragraph("Compañia de Seguros ..: "+cliente.getCompAseguradora(), arial_normal));
@@ -519,8 +424,8 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             
                             document.add(new Paragraph("Hecho por _______________________________________", arial_normal));
                             document.add(new Paragraph(" ", arial_normal));
-                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   "+UtilFunciones.FechaActual()+"                                             BANCO", arial_normal));
-//                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   09/03/2020                                             BANCO", arial_normal));                                                                                                              
+//                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -   "+UtilFunciones.FechaActual()+"                                             BANCO", arial_normal));
+                            document.add(new Paragraph("   R.U.C.   20504565794                                        "+UtilFunciones.HoraActual()+"   -  23/06/2026                                             BANCO", arial_normal));                                                                                                              
                             
                             document.add(new Paragraph(" ", arial_normal));
                             
@@ -528,33 +433,13 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             // la relación de distritos que son atendidos exclusivamente por nuestras ventanillas, 30/08/2014 (Requerimiento de Juan Espinoza, Luisa Baca y Stephanie Vucetich)
 //                            document.add(new Paragraph( msgLugarDePago, arial_normal));
                             
-                            // Cambio de mensaje, se esta unificando el mensaje para los creditos que salen por ventanilla, requerido por Carlos Ginoccio, mail de Yossy Garcia, 04/12/2015
-                                if(cliente.getEsVentanilla()==10)
-                                {
-//                                    document.add(new Paragraph("Amigo Productor: Para tu comodidad ahora puedes pagar tus cuotas en las oficinas de: BCP, Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC. ", arial_negrita));
-//                                    document.add(new Paragraph("Recuerda: Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO. ", arial_negrita));
-                                
-//                                    myPhrase1 = new Phrase("CENTRO DE COBRO DE ORDENES DE PAGO: ", arial_negrita );
-//                                    myPhrase1.add(new Phrase("Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO.", arial_normal));
-//                                    document.add(myPhrase1);
-//                                    document.add(new Paragraph(" ", arial_normal));
-//                                    myPhrase2 = new Phrase("CENTROS DE PAGOS DE CUOTAS: ", arial_negrita );
-//                                    myPhrase2.add(new Phrase("AGROBANCO, BCP, Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC.", arial_normal));
-//                                    document.add(myPhrase2);
-                                //                                      ver 3.0
-                                    document.add(new Paragraph("CENTRO DE COBRO DE ÓRDENES DE PAGO:", arial_negrita));
-                                    document.add(new Paragraph("Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO.", arial_normal));
-                                    document.add(new Paragraph("¿DÓNDE PUEDO PAGAR LAS CUOTAS DE MI CRÉDITO?", arial_negrita));
-                                    document.add(new Paragraph("Puedes pagar tus cuotas en CUALQUIER VENTANILLA de AGROBANCO, Banco de Crédito del Perú (BCP), Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC.", arial_normal));
-                                      
 
-                                }
-                                else
-                                {
-                                    document.add(new Paragraph(msgLugarDePago, arial_negrita));
-                                    document.add(new Paragraph("Si tienes más de un préstamo y realizas tu pago en el BN, indica el NÚMERO de DNI y de PRÉSTAMO, que deseas pagar, el mismo que lo ubicas en tu orden o cronograma de pagos.", arial_negrita_8));
-                                }
-                            
+                            document.add(new Paragraph(" ", arial_normal));
+                            document.add(new Paragraph(" ", arial_normal));
+                            document.add(new Paragraph(" ", arial_normal));
+                            document.add(new Paragraph(" ", arial_normal));
+                            document.add(new Paragraph("                                                     --------------------------------                               --------------------------------", arial_negrita));
+                            document.add(new Paragraph("                                                              EL CLIENTE                                                 EL BANCO", arial_negrita));  
                             document.newPage();
                             //                            document.add(new Paragraph(" ", arial_negrita));  X 23
                             
@@ -571,144 +456,164 @@ public class wlGeneraPrintServlet extends HttpServlet {
                                 flag_docsGeneradosXSolicitud++;
                                 flag_Cronograma=1;
                                 flag_ModificacionDeFlags = true;
-                                document.add(new Paragraph("                                               HOJA RESUMEN - CONTRATO DE LÍNEA DE CREDITO (PARTE III)", arial_negrita));
+                                document.add(new Paragraph("                                                   BANCO AGROPECUARIO - AGROBANCO", arial_normal_11));
+                                document.add(new Paragraph("                                                                                    CRONOGRAMA DE PAGOS", arial_negrita));
                                 document.add(new Paragraph("  ", arial_normal_8));
-                                document.add(new Paragraph("                          BANCO AGROPECUARIO - AGROBANCO                     Fecha :  "+UtilFunciones.FechaActual(), arial_normal_11));
-//                                document.add(new Paragraph("                          BANCO AGROPECUARIO - AGROBANCO                     Fecha :  09/03/2020", arial_normal_11));                              
-                                                                                             
-                                document.add(new Paragraph(" ", arial_normal_11));
-                                document.add(new Paragraph("          CRONOGRAMA DE PAGOS ", arial_normal_11));
-                                document.add(new Paragraph(" ", arial_normal_11));
+                                document.add(new Paragraph("  N° de préstamo: "+cliente.getNumPrestamo(), arial_negrita_8));
+                                document.add(new Paragraph("  Financiamiento Banco: "+cliente.getNumBanco()+"                                                                                                              Fecha :  "+UtilFunciones.FechaActual(), arial_negrita_8));
+                                document.add(new Paragraph("  ", arial_normal_8));
                                 
                                 PdfPTable cabeceraPrincipal = new PdfPTable(6);
                                 cabeceraPrincipal.setWidthPercentage(100);
                                 cabeceraPrincipal.getDefaultCell().setBorderWidth(0);
-                                PdfPCell celda1 = new PdfPCell(new Paragraph("    Cliente ................................ :      "+cliente.getCodCliente()+"     "+cliente.getNombCliente(), arial_normal_11));
+                                PdfPCell celda1 = new PdfPCell(new Paragraph("  Cliente ................................ :      "+cliente.getCodCliente()+"     "+cliente.getNombCliente(), arial_normal_11));
                                 celda1.setColspan(6);
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);
+                                System.out.print(cliente.getNombCliente());
                                 
-                                
-                                celda1 = new PdfPCell(new Paragraph("    Numero préstamo .............. :" , arial_normal_11));
+// ...........FILA0002
+                                celda1 = new PdfPCell(new Paragraph("  Moneda y monto .................... :" , arial_normal_10));
                                 celda1.setColspan(2);
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph(cliente.getNumPrestamo()+"   ", arial_normal_11));
+                                celda1 = new PdfPCell(new Paragraph(cliente.getMoneda()+  "  "+cliente.getS_montoDesembolsoFormateado()+"   ", arial_normal_10));
                                 celda1.setBorderWidth(0);
                                 celda1.setHorizontalAlignment(Element.ALIGN_RIGHT);
                                 cabeceraPrincipal.addCell(celda1);
                                 celda1 = new PdfPCell(new Paragraph(" " , arial_normal_11));
-                                celda1.setBorderWidth(0);
+                                celda1.setBorderWidth(0); 
                                 cabeceraPrincipal.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph("Fecha Desembolso : "+cliente.getFechaDeCobro(), arial_normal_11));
-//                                celda1 = new PdfPCell(new Paragraph("Fecha Desembolso : 09/03/2020", arial_normal_11));                                                                                                                                                              
+//                                celda1 = new PdfPCell(new Pa  ragraph("Fecha Desembolso : "+cliente.getFechaDeCobro(), arial_normal_10));
+                                celda1 = new PdfPCell(new Paragraph("Fecha Desembolso :17/08/2026", arial_normal_11));                                                                                                                                                              
                                 celda1.setColspan(2);
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);                                                                                           
                                 
-                                celda1 = new PdfPCell(new Paragraph("    Tasa Interes Compensatorio :" , arial_normal_11));
+// ...........FILA0003
+                                celda1 = new PdfPCell(new Paragraph("  Tasa Efectiva Anual (TEA) .... :" , arial_normal_10));
                                 celda1.setColspan(2);
-                                celda1.setBorderWidth(0);
+                                celda1.setBorderWidth(0);                                
                                 cabeceraPrincipal.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph(cliente.getTasaIntCompenFormateado()+" %  TEA ", arial_normal_11));
+                                celda1 = new PdfPCell(new Paragraph(cliente.getTasaIntCompenFormateado()+" % ", arial_normal_10));
                                 celda1.setHorizontalAlignment(Element.ALIGN_RIGHT);
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);
                                 celda1 = new PdfPCell(new Paragraph(" " , arial_normal_11));
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph("Moneda : "+cliente.getNomMoneda() + "    N° Cuotas : "+cliente.getNumCuotas(), arial_normal_10));
+                                celda1 = new PdfPCell(new Paragraph("N° Cuotas : "+cliente.getNumCuotas(), arial_normal_10));
                                 celda1.setColspan(2);
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);
                                 
-                                celda1 = new PdfPCell(new Paragraph("    Tasa Interes Moratorio ....... :" , arial_normal_11));
+// ...........FILA0004                                
+                                celda1 = new PdfPCell(new Paragraph("  Tasa Costo Efectiva Anual TCEA (1)" , arial_normal_10));
                                 celda1.setColspan(2);
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph(cliente.getTasaIntMoratFormateado()+" %  TEA ", arial_normal_11));
+                                celda1 = new PdfPCell(new Paragraph(cliente.getTasaCostEfectAnualFormateado()+" % ", arial_normal_10));
                                 celda1.setHorizontalAlignment(Element.ALIGN_RIGHT);
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph(" " , arial_normal_11));
+                                celda1 = new PdfPCell(new Paragraph(" " , arial_normal_10));
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);
-//                                    if(cliente.getNumPeriodicidad()==0)
-//                                        celda1 = new PdfPCell(new Paragraph("Periodicidad : "+cliente.getTerminoPeriodicidad() , arial_normal_10));
-//                                    else
-//                                        celda1 = new PdfPCell(new Paragraph("Periodicidad : "+cliente.getNumPeriodicidad()+"  "+cliente.getTerminoPeriodicidad() , arial_normal_11));
+
                                 if (cliente.getCuotas().size()>2)
-                                    celda1 = new PdfPCell(new Paragraph("Forma Pago : CUOTAS", arial_normal_10));
+                                    celda1 = new PdfPCell(new Paragraph("Forma de pago : CUOTAS", arial_normal_10));
                                 else
                                     if (cliente.getCuotas().size()==2)
-                                        celda1 = new PdfPCell(new Paragraph("Forma Pago : VENCIMIENTO", arial_normal_10));
+                                        celda1 = new PdfPCell(new Paragraph("Forma de pago : VENCIMIENTO", arial_normal_10));
                                 
-//                                celda1 = new PdfPCell(new Paragraph(" " , arial_normal_11));
                                 celda1.setColspan(2);
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);
-                                
-                                celda1 = new PdfPCell(new Paragraph("    Comision ............................ :" , arial_normal_11));
+
+// ...........FILA0005                                
+                                celda1 = new PdfPCell(new Paragraph("  Tasa Interes Moratorio ........... :" , arial_normal_10));
                                 celda1.setColspan(2);
                                 celda1.setBorderWidth(0);
                                 cabeceraPrincipal.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph(cliente.getTasaComisionDesembolso()+" %         ", arial_normal_11));
+                                celda1 = new PdfPCell(new Paragraph(cliente.getTasaIntMoratFormateado()+" % ", arial_normal_10));
                                 celda1.setHorizontalAlignment(Element.ALIGN_RIGHT);
                                 celda1.setBorderWidth(0);
-                                cabeceraPrincipal.addCell(celda1);                                
+                                cabeceraPrincipal.addCell(celda1);                              
                                 
-                                celda1 = new PdfPCell(new Paragraph(" " , arial_normal_11));
-                                celda1.setBorderWidth(0);
-                                cabeceraPrincipal.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph("Monto préstamo : "+cliente.getMoneda()+  "  "+cliente.getS_montoDesembolsoFormateado(), arial_normal_10));
-                                celda1.setColspan(2);
-                                celda1.setBorderWidth(0);
-                                cabeceraPrincipal.addCell(celda1);
-                                                                                                                                
-                                celda1 = new PdfPCell(new Paragraph("    Tasa Costo Efectivo Anual . :" , arial_normal_11));
-                                celda1.setColspan(2);
-                                celda1.setBorderWidth(0);
-                                cabeceraPrincipal.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph(cliente.getTasaCostEfectAnualFormateado()+" %  TCEA ", arial_normal_10));
-                                celda1.setHorizontalAlignment(Element.ALIGN_RIGHT);
-                                celda1.setBorderWidth(0);
-                                cabeceraPrincipal.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph(" " , arial_normal_11));
-                                celda1.setColspan(3);
-                                celda1.setBorderWidth(0);
-                                cabeceraPrincipal.addCell(celda1);
-                                
-                                document.add(cabeceraPrincipal);
-                                
-                                if(cliente.getNumBanco()!= null && cliente.getNumBanco().trim().length()>0)
+                                if(cliente.getMontoFifppa()==0)
                                 {
-                                    if(cliente.getNumBanco().trim().equals("12"))
-                                    {
-                                        document.add(new Paragraph(" ", arial_normal_11)); 
-                                        document.add(new Paragraph(" CRÉDITO FONDO AGROPERÚ", arial_negrita_11)); 
-                                    }
+                                    celda1 = new PdfPCell(new Paragraph(" " , arial_normal_10));
+                                    celda1.setColspan(3);
+                                    celda1.setBorderWidth(0);
+                                    cabeceraPrincipal.addCell(celda1);
                                 }
+                                else{
+                                    celda1 = new PdfPCell(new Paragraph(" " , arial_normal_10));
+                                    celda1.setBorderWidth(0);
+                                    cabeceraPrincipal.addCell(celda1);
+                                    celda1 = new PdfPCell(new Paragraph("Bono FIFPPA : "+cliente.getMoneda()+  "  "+cliente.getMontoFifppaFormat(), arial_normal_10));
+                                    celda1.setColspan(2);
+                                    celda1.setBorderWidth(0);
+                                    cabeceraPrincipal.addCell(celda1);
+                                }
+                                                                                                      
+// ...........FILA0006                                                              
+//                                Modificación 202105, solicitud de negocios, incluir valor de tasa promocional REQ-1034-01
                                 
+                                if(cliente.getTasaPromocional()==0)
+                                {
+                                    celda1 = new PdfPCell(new Paragraph(" " , arial_normal_10));
+                                    celda1.setColspan(6);
+                                    celda1.setBorderWidth(0);
+                                    cabeceraPrincipal.addCell(celda1);
+                                }
+                                else{
+                                    celda1 = new PdfPCell(new Paragraph("  Tasa preferencial(2) ............... : " , arial_normal_10));
+                                    celda1.setColspan(2);
+                                    celda1.setBorderWidth(0);
+                                    cabeceraPrincipal.addCell(celda1);
+                                    celda1 = new PdfPCell(new Paragraph(cliente.getTasaPromocionalFormat()+ " % ", arial_normal_10));   
+                                    celda1.setHorizontalAlignment(Element.ALIGN_RIGHT);
+                                    celda1.setBorderWidth(0);
+                                    cabeceraPrincipal.addCell(celda1);
+                                    
+                                    celda1 = new PdfPCell(new Paragraph(" " , arial_normal_10));
+                                    celda1.setColspan(3);
+                                    celda1.setBorderWidth(0);
+                                    cabeceraPrincipal.addCell(celda1);
+                                }
+                                                                                              
+                                document.add(cabeceraPrincipal);                                                                
                                 
                                 document.add(new Paragraph(" ", arial_normal_11));                              
                                 
-                                PdfPTable datatable = new PdfPTable(9);
-                                int headerwidths[] = { 9, 16, 14, 12, 9, 9, 9, 14, 8 }; // percentage
+                                PdfPTable datatable = new PdfPTable(11);
+//                                PdfPTable datatable = new PdfPTable(9);
+//                                int headerwidths[] = { 9, 16, 14, 12, 9, 9, 9, 14, 8 }; // percentage
+//                                int headerwidths[] = { 5, 10, 10, 10, 7, 12, 9, 9, 6, 6, 10, 6 }; // percentage
+                                int headerwidths[] = { 5, 10, 10, 10, 10, 12, 9, 11, 6, 7, 10 }; // percentage
                                 datatable.setWidths(headerwidths);
                                 datatable.setWidthPercentage(100); // percentage
                                 datatable.getDefaultCell().setPadding(3);
-                                datatable.getDefaultCell().setBorderWidth(2);
+//                                datatable.getDefaultCell().setBorderWidth(2);
+                                datatable.getDefaultCell().setBorderWidth(1);
                                 datatable.getDefaultCell().setHorizontalAlignment(Element.ALIGN_CENTER);
-                                datatable.addCell(new Paragraph("N° Cuota", arial_negrita));
-                                datatable.addCell(new Paragraph("Fecha de Pago", arial_negrita));
-                                datatable.addCell(new Paragraph("Capital", arial_negrita));
-                                datatable.addCell(new Paragraph("Interes", arial_negrita));
-                                datatable.addCell(new Paragraph("Mora", arial_negrita));
-                                datatable.addCell(new Paragraph("ITF", arial_negrita));
+//                                datatable.addCell(new Paragraph("N° Cuota", arial_negrita_8));
+                                datatable.addCell(new Paragraph("Nro", arial_negrita_8));
+                                datatable.addCell(new Paragraph("Fecha de Pago", arial_negrita_8));
+                                datatable.addCell(new Paragraph("Capital", arial_negrita_8));
+                                datatable.addCell(new Paragraph("Interes", arial_negrita_8));
+                                datatable.addCell(new Paragraph("Interes Moratorio", arial_negrita_8));
+                                
+                                datatable.addCell(new Paragraph("Seguro de Desgravamen", arial_negrita_8));
+                                datatable.addCell(new Paragraph("Seguro Agrícola", arial_negrita_8));
+                                datatable.addCell(new Paragraph("Asistencia técnica", arial_negrita_8));
+                                
+                                datatable.addCell(new Paragraph("ITF", arial_negrita_8));
 //                                    datatable.addCell(new Paragraph("Otros", arial_negrita_11));
-                                datatable.addCell(new Paragraph("Portes", arial_negrita));
-                                datatable.addCell(new Paragraph("Monto Cuota", arial_negrita));
-                                datatable.addCell(new Paragraph("Period (dias)", arial_negrita));
+                                datatable.addCell(new Paragraph("Portes", arial_negrita_8));
+                                datatable.addCell(new Paragraph("Monto Cuota", arial_negrita_8));
+//                                datatable.addCell(new Paragraph("Period (dias)", arial_negrita_8));
                                 
                                 datatable.setHeaderRows(1); // this is the end of the table header
                                 datatable.getDefaultCell().setBorderWidth(1);
@@ -717,19 +622,24 @@ public class wlGeneraPrintServlet extends HttpServlet {
                                         datatable.getDefaultCell().setGrayFill(0.9f);
                                     }
                                     if(cliente.getCuotas().getwlCuotasBean(p).getNumCuota()==0) {
-                                        datatable.addCell(new Paragraph(" ", arial_normal));
-                                        datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getFechaVencimiento(), arial_negrita));
+                                        datatable.addCell(new Paragraph(" ", arial_normal_8));
+                                        datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getFechaVencimiento(), arial_negrita_8));
                                     } else {
-                                        datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getNumCuota()+"", arial_normal));
-                                        datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getFechaVencimiento(), arial_normal));
+                                        datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getNumCuota()+"", arial_normal_8));
+                                        datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getFechaVencimiento(), arial_normal_8));
                                     }
-                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getCapital(), arial_normal));
-                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getInteres(), arial_normal));
-                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getMora(), arial_normal));
-                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getItf(), arial_normal));
-                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getOtros(), arial_normal));
-                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getMontoCuota(), arial_normal));
-                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getPeriodicidad()+"", arial_normal));
+                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getCapital(), arial_normal_8));
+                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getInteres(), arial_normal_8));
+                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getMora(), arial_normal_8));
+                                    
+                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getSegDesgravamen(), arial_normal_8));
+                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getSegAgricola(), arial_normal_8));
+                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getAsisTecnica(), arial_normal_8));
+                                    
+                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getItf(), arial_normal_8));
+                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getOtros(), arial_normal_8));
+                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getMontoCuota(), arial_normal_8));
+//                                    datatable.addCell(new Paragraph(cliente.getCuotas().getwlCuotasBean(p).getPeriodicidad()+"", arial_normal_8));
                                     
                                     if (p % 2 == 1) {
                                         datatable.getDefaultCell().setGrayFill(1);
@@ -737,66 +647,45 @@ public class wlGeneraPrintServlet extends HttpServlet {
                                 }
                                 document.add(datatable);
                                 document.add(new Paragraph(" "));
-//                                String mensaje = objDispatcher.Obtener_Mensaje_Cronograma();  //  remplazado por Obtener_Mensaje_Generico, AGRWLH, 30/08/2014
-//                                document.add(new Paragraph(mensaje, arial_negrita));
-                                // Comentado x WLH, se cambiará el mensaje, dependiendo si ubigeo del cliente se encuentra registrado en tabla AGTAB '70', donde se encuentra
-                                // la relación de distritos que son atendidos exclusivamente por nuestras ventanillas, 30/08/2014 (Requerimiento de Juan Espinoza, Luisa Baca y Stephanie Vucetich)
-//                                document.add(new Paragraph( msgLugarDePago, arial_normal));
                                 
-                                // Cambio de mensaje, se esta unificando el mensaje para los creditos que salen por ventanilla, requerido por Carlos Ginoccio, mail de Yossy Garcia, 04/12/2015
-                                if(cliente.getEsVentanilla()==10)
+                                //hasta 08/2022 REQ 1387
+//                                document.add(new Paragraph("(1) Tasa Costo Efectiva Anual (TCEA), igual a la Tasa Efectiva Anual (TEA) también denominada tasa técnica. Las tasas de interés pactadas son fijas y están expresadas en términos anuales sobre una base de cálculo de 360 días.", arial_normal));
+                                document.add(new Paragraph("(1) Es la Tasa Costo Efectiva Anual, es el resumen de los intereses, gastos y comisiones que son usados para calcular el monto de la cuota.", arial_normal));
+                                if(cliente.getTasaPromocional()>0)
                                 {
-//                                    document.add(new Paragraph("Amigo Productor: Para tu comodidad ahora puedes pagar tus cuotas en las oficinas de: BCP, Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC. ", arial_negrita));
-//                                    document.add(new Paragraph("Recuerda: Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO. ", arial_negrita));
-                                    
-//                                    myPhrase1 = new Phrase("CENTRO DE COBRO DE ORDENES DE PAGO: ", arial_negrita );
-//                                    myPhrase1.add(new Phrase("Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO.", arial_normal));
-//                                    document.add(myPhrase1);
-//                                    document.add(new Paragraph(" ", arial_normal));
-//                                    myPhrase2 = new Phrase("CENTROS DE PAGOS DE CUOTAS: ", arial_negrita );
-//                                    myPhrase2.add(new Phrase("AGROBANCO, BCP, Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC.", arial_normal));
-//                                    document.add(myPhrase2);                                    
-                                    //                                      ver 3.0
-                                    document.add(new Paragraph("CENTRO DE COBRO DE ÓRDENES DE PAGO:", arial_negrita));
-                                    document.add(new Paragraph("Tus Órdenes de Pago sólo puedes cobrarlas en las VENTANILLAS DE AGROBANCO.", arial_normal));
-                                    document.add(new Paragraph("¿DÓNDE PUEDO PAGAR LAS CUOTAS DE MI CRÉDITO?", arial_negrita));
-                                    document.add(new Paragraph("Puedes pagar tus cuotas en CUALQUIER VENTANILLA de AGROBANCO, Banco de Crédito del Perú (BCP), Interbank y Banco de La Nación. Sólo acércate a estos centros de pago con el número de tu DNI o RUC.", arial_normal));
-                                      
-                                }
-                                else
-                                {
-                                    document.add(new Paragraph(msgLugarDePago, arial_negrita));
+                                    document.add(new Paragraph("  ", arial_normal_3));
+                                    document.add(new Paragraph("(2) Es la Tasa resultante luego de aplicar el INCENTIVO otorgado por el Fondo para la Inclusión Financiera del Pequeño Productor Agropecuario (FIFPPA), a favor del pequeño productor agropecuario. Pueden presentar variaciones según monto, plazo y frecuencia de pago del préstamo. El INCENTIVO tiene como finalidad cubrir la diferencia entre la tasa técnica de AGROBANCO y la tasa de interés preferencial que pagarían los pequeños/as productores/as agropecuarios/as. Para mayor detalle puede revisar el Tarifario vigente publicado en nuestra página www.agrobanco.com.pe", arial_normal));
                                 }
                                 
-                                document.add(new Paragraph("Si tiene más de un préstamo y realiza su pago en el BANCO DE LA NACIÓN, podrás indicar el número del DNI y el número de CRÉDITO que desea pagar. El número de crédito está en la orden de pago o en el cronograma de pagos.", arial_negrita_8));
-                                document.add(new Paragraph("Los pagos deben realizarse solo en los Bancos indicados, BAJO NINGUNA CIRCUNSTANCIA ENTREGUES DINERO A NUESTROS COLABORADORES O A TERCERAS PERSONAS.", arial_negrita));
-                                document.add(new Paragraph(" "));
-                                document.add(new Paragraph("El cronograma no incluye los gastos que pudieran haber sido pagados por EL CLIENTE directamente.", arial_normal));
-                                document.add(new Paragraph("El cronograma está sujeto a modificación conforme se desarrolle  el ciclo productivo y se ejecuten los desembolsos, previa supervisión, indicados en el plan de desembolso.", arial_normal));
-                                document.add(new Paragraph("El cronograma de pagos que se emita inicialmente por cada desembolsado otorgado con cargo al crédito, tendrán el carácter de preliminar, y serán reemplazados por los documentos finales luego de realizado el desembolso de el o los préstamos.", arial_normal));
-                                document.add(new Paragraph("El cronograma de pagos definitivo, debidamente firmado por las partes, será parte integrante del Contrato de Línea de Crédito.", arial_normal));
+                                document.add(new Paragraph("  ", arial_normal_3));   
                                 
+                                document.add(new Paragraph("LOS PAGOS DEBEN REALIZARSE SOLO EN LOS BANCOS INDICADOS, EN NINGUNA CIRCUNSTANCIA ENTREGUES DINERO A NUESTROS COLABORADORES O A TERCERAS PERSONAS.", arial_negrita_8));
+                                document.add(new Paragraph("  ", arial_normal_3));
+                                document.add(new Paragraph("Podrás realizar tus pagos en cualquier ventanilla del BANCO DE LA NACIÓN (BN), o BANCO DE CRÉDITO DEL PERÚ (BCP), sólo deberás presentar el número del DNI o RUC.", arial_normal));
+                                document.add(new Paragraph("  ", arial_normal_3));
+                                document.add(new Paragraph("Si tienes más de un préstamo y realizas tu pago en el BANCO DE LA NACIÓN, podrás indicar el número del DNI y el número de préstamo que deseas pagar. El número de préstamo está en la orden de pago o en el cronograma de pagos.", arial_normal));
+                                document.add(new Paragraph("  ", arial_normal_3));                                
+                                document.add(new Paragraph("El cronograma de pagos está sujeto a modificación conforme se desarrolle el ciclo productivo y se ejecuten los desembolsos, indicados en el plan de desembolso; este cronograma será reemplazado por el cronograma de pagos definitivo, el cual deberá ser debidamente firmado por las partes y se anexará al Contrato de Crédito. El cronograma de pagos no incluye los gastos que pudieran haber sido pagados por el cliente directamente.", arial_normal));
                                 
-                                //Modificación 15/04/2020 por requerimiento de CArgote para implementación de FIFPPA
-                                /*
-                                document.add(new Paragraph("Si tienes más de un préstamo y realizas tu pago en el BN, indica el NÚMERO de DNI y de PRÉSTAMO, que deseas pagar, el mismo que lo ubicas en tu orden o cronograma de pagos.", arial_negrita_8));
-                                document.add(new Paragraph("Estos son los únicos canales de pago. En tal sentido no se debe otorgar dinero alguno al Gestor de Negocios.", arial_negrita));
+//                                System.out.println("PostDesembolsoPrint-->Generar PDF: "+cliente.getNumBanco()+"____"+cliente.getNumBanco().trim().substring(0, 2)+"****");
+                                
+                                if(cliente.getNumBanco()!= null && cliente.getNumBanco().trim().length()>0)
+                                {
+                                    if(!cliente.getNumBanco().trim().substring(0, 2).equals("12"))
+                                    {
+                                        document.add(new Paragraph("  ", arial_normal_3));
+                                        document.add(new Paragraph("INFORMACION PARA TITULARES DE CREDITOS FIFPPA", arial_negrita_8));
+                                        document.add(new Paragraph("  ", arial_normal_3));
+                                        document.add(new Paragraph("En caso el beneficiario FIFPPA realice un Pago Anticipado parcial o total hasta antes de transcurrido la mitad del plazo del crédito, los intereses se calcularán aplicando la tasa preferencial sobre el saldo de crédito, descontando las amortizaciones y pago de intereses efectivamente realizadas hasta el momento del Pago Anticipado, perdiendo el incentivo FIFPPA, el cual será cargado al saldo capital en el momento de la operación en mención. En caso el Pago Anticipado se realice después de transcurrido la mitad del plazo del crédito, los intereses se calcularán aplicando la Tasa de Interés Técnica sobre el saldo del crédito, manteniendo el beneficio del incentivo FIFPPA.", arial_normal));
+                                    }
+                                }
+                                                                
+//                                document.add(new Paragraph(" "));
                                 document.add(new Paragraph(" "));
-                                document.add(new Paragraph("El cronograma no incluye los gastos que pudieran haber sido pagados por EL CLIENTE directamente.", arial_normal));
-                                document.add(new Paragraph(" "));
-                                document.add(new Paragraph("El cronograma está sujeto a modificación conforme se vaya desarrollando el ciclo productivo y se ejecuten los " +
-                                        "desembolsos supervisados indicados en el plan de desembolso.", arial_normal));
-                                document.add(new Paragraph(" "));
-                                document.add(new Paragraph("Este documento forma parte integrante del contrato suscrito entre EL BANCO y EL CLIENTE.", arial_normal));  
-                                */
                                 document.add(new Paragraph(" "));
                                 document.add(new Paragraph(" "));
-                                document.add(new Paragraph(" "));
-                                document.add(new Paragraph(" "));
-                                document.add(new Paragraph("                                                     EL CLIENTE                                          EL BANCO", arial_negrita));  
-                                document.add(new Paragraph(" "));
-//                                document.add(new Paragraph("                                                     EL CLIENTE                                          EL CLIENTE (cónyuge)", arial_negrita));  // AGRWLH 09/10/2017. Se retiró al conyuge como firmante, requerido por NReyes 
-//                                document.add(new Paragraph("                                                                                      EL BANCO", arial_negrita));
+                                document.add(new Paragraph("                                                     --------------------------------                               --------------------------------", arial_negrita));
+                                document.add(new Paragraph("                                                             EL CLIENTE                                               EL BANCO", arial_negrita));  
 
                                 document.newPage();
                             }
@@ -814,21 +703,78 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             
                             /******* TITULO *******/
                             //document.add(new Paragraph(" BANCO AGROPECUARIO - AGROBANCO", arial_negrita));
-                            document.add(new Paragraph("                                               HOJA RESUMEN - CONTRATO DE LÍNEA DE CREDITO (PARTE II)", arial_negrita));
+                            document.add(new Paragraph("                                                   BANCO AGROPECUARIO - AGROBANCO", arial_normal_11));
+                            document.add(new Paragraph("                                                         HOJA RESUMEN - CONTRATO DE CRÉDITO (PARTE II)", arial_negrita));
                             document.add(new Paragraph("  ", arial_normal_8));
-                            document.add(new Paragraph("       V. INFORMACIÓN DEL CLIENTE:", arial_negrita));
+                            document.add(new Paragraph("  N° de préstamo: "+cliente.getNumPrestamo(), arial_negrita_8));
+                            document.add(new Paragraph("  Financiamiento Banco: "+cliente.getNumBanco()+"                                                                                                              Fecha :  "+UtilFunciones.FechaActual(), arial_negrita_8));
+                            document.add(new Paragraph("  ", arial_normal_8));
+                            document.add(new Paragraph("Este documento forma parte integrante del Contrato de Crédito suscrito entre EL BANCO y EL CLIENTE y resume algunas de las obligaciones relevantes contraídas por ambas partes.", arial_normal_8));
+                            
+//                            INFORMACION DEL PRESTAMO - Fin
                             document.add(new Paragraph("  ", arial_normal_8));
                             
-                            /* TABLA PERSONA NATURAL */
-                            document.add(new Paragraph(" PERSONA NATURAL", arial_negrita));
-                            document.add(new Paragraph("  ", arial_normal_3));
                             PdfPTable table = new PdfPTable(12);
                             table.setWidthPercentage(100);
                             
                             PdfPCell celda1 = new PdfPCell();
-                                    
+                            
+                            celda1 = new PdfPCell(new Paragraph(" Tasa Costo Efectiva Anual (TCEA) Fija: " + cliente.getTasaCostEfectAnualFormateado()+" %", arial_normal_8));
+                            celda1.setColspan(4);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph("     Tasa Efectiva Anual (TEA) Fija: " + cliente.getTasaIntCompenFormateado()+" %" , arial_normal_8));
+                            celda1.setColspan(4);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph("    Interés Moratorio Nominal Anual: " + cliente.getTasaIntMoratFormateado()+" %", arial_normal_8));
+                            celda1.setColspan(4);
+                            table.addCell(celda1);
+                            
+                            document.add(table);
+                            
+                            document.add(new Paragraph("  ", arial_normal_8));
+//                            document.add(new Paragraph("       VI. INFORMACIÓN DE LA LÍNEA DE CRÉDITO:", arial_negrita));
+                            document.add(new Paragraph(" INFORMACIÓN DEL PRESTAMO", arial_negrita));
+                            document.add(new Paragraph("  ", arial_normal_3));                                                        
+                            
+                            /* TABLA LÍNEA DE CRÉDITO */
+                            table = new PdfPTable(12);
+                            table.setWidthPercentage(100);
+                            
+                            // Fila LINEACREDITO - 1
+//                            celda1 = new PdfPCell(new Paragraph("     Moneda y Monto de Línea de Crédito: " + cliente.getNomMoneda()+"     "+cliente.getMoneda() +"  "+ cliente.getMontoPrestamoFormateado(), arial_normal_8));
+                            celda1 = new PdfPCell(new Paragraph("  Moneda y Monto Aprobado: " + cliente.getNomMoneda()+"  "+cliente.getMoneda() +"  "+ cliente.getMontoPrestamoFormateado(), arial_normal_8));
+                            celda1.setColspan(5);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph(" Periodo de Gracia: " , arial_normal_8));
+                            celda1.setColspan(2);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph(" N° de Cuotas: " + cliente.getNumCuotas() , arial_normal_8));
+                            celda1.setColspan(2);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph(" Fecha de Vencimiento: " + cliente.getFechaVencimiento(), arial_normal_8));
+                            celda1.setColspan(3);
+                            table.addCell(celda1);                            
+                            
+                            //---------------- AGREGANDO TABLA
+                            document.add(table);
+                            //----------------
+                            
+//                            INFORMACION DEL PRESTAMO - Fin
+                            
+                            document.add(new Paragraph("  ", arial_normal_3));
+                            document.add(new Paragraph(" INFORMACIÓN DEL CLIENTE", arial_negrita));
+                            document.add(new Paragraph("  ", arial_normal_3));
+                            
                             if(cliente.getTipoDocumento().trim().equalsIgnoreCase("DNI"))
                             {
+                            
+                                table = new PdfPTable(12);
+                                table.setWidthPercentage(100);
+
+                                /* TABLA PERSONA NATURAL */
+                                document.add(new Paragraph(" PERSONA NATURAL", arial_negrita));
+                                document.add(new Paragraph("  ", arial_normal_3));
+
                                 // Fila PERSONANATURAL - 1
                                 celda1 = new PdfPCell(new Paragraph("     Nombre(s) Completos: " + cliente.getNom2Cliente(), arial_normal_8));
                                 celda1.setColspan(12);
@@ -856,25 +802,36 @@ public class wlGeneraPrintServlet extends HttpServlet {
                                 table.addCell(celda1);
 
                                 // Fila PERSONANATURAL - 5
-                                celda1 = new PdfPCell(new Paragraph("     Nombre(s) completos : "  + cliente.getNombConyuge(), arial_normal_8));
-                                celda1.setColspan(12);
-                                table.addCell(celda1);
+                                
+                                if(cliente.getEstadoCivil().equals("2") || cliente.getEstadoCivil().equals("5")){
+                                    celda1 = new PdfPCell(new Paragraph("     Nombre(s) completos : "  + cliente.getNombConyuge(), arial_normal_8));
+                                    celda1.setColspan(12);
+                                    table.addCell(celda1);
 
-                                // Fila PERSONANATURAL - 6
-                                celda1 = new PdfPCell(new Paragraph("     Apellido Paterno: " , arial_normal_8));
-                                celda1.setColspan(6);
-                                table.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph("     Apellido Materno: ", arial_normal_8));
-                                celda1.setColspan(6);
-                                table.addCell(celda1);
 
-                                // Fila PERSONANATURAL - 7
-                                celda1 = new PdfPCell(new Paragraph("     Tipo Documento de Identidad (DNI)(CE): "+cliente.getTipoDocumentoCony(), arial_normal_8));
-                                celda1.setColspan(6);
-                                table.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph("    Número: "+cliente.getNumDocumentoCony(), arial_normal_8));
-                                celda1.setColspan(6);
-                                table.addCell(celda1);
+                                    // Fila PERSONANATURAL - 7
+                                    celda1 = new PdfPCell(new Paragraph("     Tipo Documento de Identidad (DNI)(CE): "+cliente.getTipoDocumentoCony(), arial_normal_8));
+                                    celda1.setColspan(6);
+                                    table.addCell(celda1);
+                                    celda1 = new PdfPCell(new Paragraph("    Número: "+cliente.getNumDocumentoCony(), arial_normal_8));
+                                    celda1.setColspan(6);
+                                    table.addCell(celda1);
+                                }
+                                else
+                                {
+                                    celda1 = new PdfPCell(new Paragraph("     Nombre(s) completos : ", arial_normal_8));
+                                    celda1.setColspan(12);
+                                    table.addCell(celda1);
+
+                                    // Fila PERSONANATURAL - 7
+                                    celda1 = new PdfPCell(new Paragraph("     Tipo Documento de Identidad (DNI)(CE): ", arial_normal_8));
+                                    celda1.setColspan(6);
+                                    table.addCell(celda1);
+                                    celda1 = new PdfPCell(new Paragraph("    Número: ", arial_normal_8));
+                                    celda1.setColspan(6);
+                                    table.addCell(celda1);
+                                }
+                                
 
                                 // Fila PERSONANATURAL - 8
                                 celda1 = new PdfPCell(new Paragraph("     Dirección / Domicilio: " + cliente.getDirecCliente(), arial_normal_8));
@@ -896,173 +853,24 @@ public class wlGeneraPrintServlet extends HttpServlet {
                                 celda1 = new PdfPCell(new Paragraph("     Referencia : " + cliente.getReferCliente(), arial_normal_8));
                                 celda1.setColspan(12);
                                 table.addCell(celda1);
+                                                        
+                            
+                                //---------------- AGREGANDO TABLA
+                                document.add(table);
+                                //----------------
+                            
                             }
-                            else
-                                if(cliente.getTipoDocumento().trim().equalsIgnoreCase("RUC"))
-                                {
-                                    // Fila PERSONANATURAL - 1
-                                    celda1 = new PdfPCell(new Paragraph("     Nombre(s) Completos: " , arial_normal_8));
-                                    celda1.setColspan(12);
-                                    table.addCell(celda1);
-
-                                    // Fila PERSONANATURAL - 2
-                                    celda1 = new PdfPCell(new Paragraph("     Apellido Paterno: " , arial_normal_8));
-                                    celda1.setColspan(6);
-                                    table.addCell(celda1);
-                                    celda1 = new PdfPCell(new Paragraph("     Apellido Materno: " , arial_normal_8));
-                                    celda1.setColspan(6);
-                                    table.addCell(celda1);
-
-                                    // Fila PERSONANATURAL - 3
-                                    celda1 = new PdfPCell(new Paragraph("     Tipo Documento de Identidad (DNI)(CE): ", arial_normal_8));
-                                    celda1.setColspan(6);
-                                    table.addCell(celda1);
-                                    celda1 = new PdfPCell(new Paragraph("    Número : " , arial_normal_8));
-                                    celda1.setColspan(6);
-                                    table.addCell(celda1);
-                                    
-                                    // Fila PERSONANATURAL - 4
-                                    celda1 = new PdfPCell(new Paragraph("     Del cónyuge o conviviente: ", arial_normal_8));
-                                    celda1.setColspan(12);
-                                    table.addCell(celda1);
-
-                                    // Fila PERSONANATURAL - 5
-                                    celda1 = new PdfPCell(new Paragraph("     Nombre(s) completos : "  , arial_normal_8));
-                                    celda1.setColspan(12);
-                                    table.addCell(celda1);
-
-                                    // Fila PERSONANATURAL - 6
-                                    celda1 = new PdfPCell(new Paragraph("     Apellido Paterno: " , arial_normal_8));
-                                    celda1.setColspan(6);
-                                    table.addCell(celda1);
-                                    celda1 = new PdfPCell(new Paragraph("     Apellido Materno: ", arial_normal_8));
-                                    celda1.setColspan(6);
-                                    table.addCell(celda1);
-
-                                    // Fila PERSONANATURAL - 7
-                                    celda1 = new PdfPCell(new Paragraph("     Tipo Documento de Identidad (DNI)(CE): ", arial_normal_8));
-                                    celda1.setColspan(6);
-                                    table.addCell(celda1);
-                                    celda1 = new PdfPCell(new Paragraph("    Número: ", arial_normal_8));
-                                    celda1.setColspan(6);
-                                    table.addCell(celda1);
-
-                                    // Fila PERSONANATURAL - 8
-                                    celda1 = new PdfPCell(new Paragraph("     Dirección / Domicilio: " , arial_normal_8));
-                                    celda1.setColspan(12);
-                                    table.addCell(celda1);
-
-                                    // Fila PERSONANATURAL - 9
-                                    celda1 = new PdfPCell(new Paragraph("     Departamento: ", arial_normal_8));
-                                    celda1.setColspan(4);
-                                    table.addCell(celda1);
-                                    celda1 = new PdfPCell(new Paragraph("     Provincia: ", arial_normal_8));
-                                    celda1.setColspan(4);
-                                    table.addCell(celda1);
-                                    celda1 = new PdfPCell(new Paragraph("     Distrito : ", arial_normal_8));
-                                    celda1.setColspan(4);
-                                    table.addCell(celda1);
-
-                                    // Fila PERSONANATURAL - 10
-                                    celda1 = new PdfPCell(new Paragraph("     Referencia : ", arial_normal_8));
-                                    celda1.setColspan(12);
-                                    table.addCell(celda1);
-                                }
                             
                             
-                            
-                            //---------------- AGREGANDO TABLA
-                            document.add(table);
-                            //----------------
-                            
-                            /* TABLA PERSONA JURÍDICA */
-                            document.add(new Paragraph(" PERSONA JURÍDICA", arial_negrita));
-                            document.add(new Paragraph("  ", arial_normal_3));
-                            table = new PdfPTable(12);
-                            table.setWidthPercentage(100);
-                            
-                            if(cliente.getTipoDocumento().trim().equalsIgnoreCase("DNI"))
+                            if(cliente.getTipoDocumento().trim().equalsIgnoreCase("RUC"))
                             {
-                                // Fila PERSONAJURIDICA - 1
-                                celda1 = new PdfPCell(new Paragraph("     Razón o Denominación Social(completa y siglas): " , arial_normal_8));
-                                celda1.setColspan(12);
-                                table.addCell(celda1);
+                                /* TABLA PERSONA JURÍDICA  - Inicio*/
+                                document.add(new Paragraph(" PERSONA JURÍDICA", arial_negrita));
+                                document.add(new Paragraph("  ", arial_normal_3));
 
-                                // Fila PERSONAJURIDICA - 2
-                                celda1 = new PdfPCell(new Paragraph("     RUC : ", arial_normal_8));
-                                celda1.setColspan(6);
-                                table.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph("     Representates Legales: ", arial_normal_8));
-                                celda1.setColspan(6);
-                                table.addCell(celda1);
-                                
-                                // Fila PERSONAJURIDICA - 3
-                                celda1 = new PdfPCell(new Paragraph("     Nombres y apellido completos: " , arial_normal_8));
-                                celda1.setColspan(9);
-                                celda1.setBorder(Rectangle.LEFT);
-                                table.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph("     DNI N°: " , arial_normal_8));
-                                celda1.setBorder(Rectangle.RIGHT);
-                                celda1.setColspan(3);
-                                table.addCell(celda1);
+                                table = new PdfPTable(12);
+                                table.setWidthPercentage(100);
 
-                                // Fila PERSONAJURIDICA - 4
-                                celda1 = new PdfPCell(new Paragraph("     Nombres y apellido completos: " , arial_normal_8));
-                                celda1.setColspan(9);
-                                celda1.setBorder(Rectangle.LEFT);
-                                table.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph("     DNI N°: " , arial_normal_8));
-                                celda1.setBorder(Rectangle.RIGHT);
-                                celda1.setColspan(3);
-                                table.addCell(celda1);
-
-                                // Fila PERSONAJURIDICA - 5
-                                celda1 = new PdfPCell(new Paragraph("     Nombres y apellido completos: " , arial_normal_8));
-                                celda1.setColspan(9);
-                                celda1.setBorder(Rectangle.LEFT);
-                                table.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph("     DNI N°: ", arial_normal_8));
-                                celda1.setColspan(3);
-                                celda1.setBorder(Rectangle.RIGHT);
-                                table.addCell(celda1);
-
-                                // Fila PERSONAJURIDICA - 6
-                                celda1 = new PdfPCell(new Paragraph("     Poderes inscritos en: " , arial_normal_8));
-                                celda1.setColspan(6);
-                                celda1.setBorder(Rectangle.NO_BORDER);
-                                celda1.enableBorderSide(Rectangle.LEFT);
-                                celda1.enableBorderSide(Rectangle.TOP);
-                                table.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph("    del Registro de Personas Jurídicas de: " , arial_normal_8));
-                                celda1.setColspan(6);
-                                celda1.setBorder(Rectangle.NO_BORDER);
-                                celda1.enableBorderSide(Rectangle.RIGHT);
-                                celda1.enableBorderSide(Rectangle.TOP);
-                                table.addCell(celda1);
-
-                                // Fila PERSONAJURIDICA - 7
-                                celda1 = new PdfPCell(new Paragraph("     Dirección / Domicilio: " , arial_normal_8));
-                                celda1.setColspan(12);
-                                table.addCell(celda1);
-
-                                // Fila PERSONAJURIDICA - 8
-                                celda1 = new PdfPCell(new Paragraph("     Departamento: " , arial_normal_8));
-                                celda1.setColspan(4);
-                                table.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph("     Provincia: " , arial_normal_8));
-                                celda1.setColspan(4);
-                                table.addCell(celda1);
-                                celda1 = new PdfPCell(new Paragraph("     Distrito : " , arial_normal_8));
-                                celda1.setColspan(4);
-                                table.addCell(celda1);
-
-                                // Fila PERSONAJURIDICA - 9
-                                celda1 = new PdfPCell(new Paragraph("     Referencia : " , arial_normal_8));
-                                celda1.setColspan(12);
-                                table.addCell(celda1);
-                            }
-                            else
-                            {
                                 // Fila PERSONAJURIDICA - 1
                                 celda1 = new PdfPCell(new Paragraph("     Razón o Denominación Social(completa y siglas): " + cliente.getNombCliente() , arial_normal_8));
                                 celda1.setColspan(12);
@@ -1140,127 +948,15 @@ public class wlGeneraPrintServlet extends HttpServlet {
                                 celda1 = new PdfPCell(new Paragraph("     Referencia : " + cliente.getReferCliente(), arial_normal_8));
                                 celda1.setColspan(12);
                                 table.addCell(celda1);
+                            
+                            
+                                //---------------- AGREGANDO TABLA
+                                document.add(table);
+                                //----------------
+
+                                /* TABLA PERSONA JURÍDICA  - Fin*/
+
                             }
-                            
-                            //---------------- AGREGANDO TABLA
-                            document.add(table);
-                            //----------------
-                            
-                            document.add(new Paragraph("  ", arial_normal_8));
-                            document.add(new Paragraph("       VI. INFORMACIÓN DE LA LÍNEA DE CRÉDITO:", arial_negrita));
-                            document.add(new Paragraph("  ", arial_normal_8));
-                            
-                            /* TABLA LÍNEA DE CRÉDITO */
-                            table = new PdfPTable(12);
-                            table.setWidthPercentage(100);
-                            
-                            // Fila LINEACREDITO - 1
-                            celda1 = new PdfPCell(new Paragraph("     Moneda y Monto de Línea de Crédito: " + cliente.getNomMoneda()+"     "+cliente.getMoneda() +"  "+ cliente.getMontoPrestamoFormateado(), arial_normal_8));
-                            celda1.setColspan(6);
-                            table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph(" Periodo de Gracia: " , arial_normal_8));
-                            celda1.setColspan(3);
-                            table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph(" Fecha de Vencimiento: " + cliente.getFechaVencimiento(), arial_normal_8));
-                            celda1.setColspan(3);
-                            table.addCell(celda1);
-                            
-                            // Fila LINEACREDITO - 2
-                            celda1 = new PdfPCell(new Paragraph("     Tasa efectiva anual - TEA - Compensatoria: " + cliente.getTasaIntCompenFormateado()+" %", arial_normal_8));
-                            celda1.setColspan(12);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            celda1.enableBorderSide(Rectangle.LEFT);
-                            celda1.enableBorderSide(Rectangle.RIGHT);
-                            table.addCell(celda1);
-                            
-                            // Fila LINEACREDITO - 3
-                            celda1 = new PdfPCell(new Paragraph("    a) Fija:", arial_normal_8));
-                            celda1.setColspan(2);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            celda1.enableBorderSide(Rectangle.LEFT);
-                            table.addCell(celda1);
-                            //--
-                            PdfPTable tableMini = new PdfPTable(1);
-                            celda1 = new PdfPCell(new Paragraph("X", arial_normal_8));
-                            tableMini.addCell(celda1);
-                            //--
-                            celda1 = new PdfPCell(tableMini);
-                            celda1.setColspan(2);
-                            celda1.setPaddingBottom(5);
-                            celda1.setPaddingTop(5);
-                            celda1.setPaddingLeft(35);
-                            celda1.setPaddingRight(35);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph("    b) Variables * :", arial_normal_8));
-                            celda1.setColspan(2);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            //--
-                            tableMini = new PdfPTable(1);
-                            celda1 = new PdfPCell(new Paragraph(" ", arial_normal_8));
-                            tableMini.addCell(celda1);
-                            //--
-                            celda1 = new PdfPCell(tableMini);
-                            celda1.setColspan(2);
-                            celda1.setPaddingBottom(5);
-                            celda1.setPaddingTop(5);
-                            celda1.setPaddingLeft(35);
-                            celda1.setPaddingRight(35);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph("    (*) Esta tasas se recalcula trimestralmente", arial_normal_8));
-                            celda1.setColspan(4);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            celda1.enableBorderSide(Rectangle.RIGHT);
-                            table.addCell(celda1);
-                            
-                            // Fila LINEACREDITO - 4
-                            celda1 = new PdfPCell(new Paragraph("     Tasa de costo efectivo anual-TCEA: ", arial_normal_8));
-                            celda1.setColspan(4);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            celda1.enableBorderSide(Rectangle.TOP);
-                            celda1.enableBorderSide(Rectangle.LEFT);
-                            table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph("Tasa efectiva anual-TEA-Moratoria:", arial_normal_8));
-                            celda1.setColspan(4);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            celda1.enableBorderSide(Rectangle.TOP);
-                            table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph("Forma de cancelación (vencimiento o cuota):", arial_normal_8));
-                            celda1.setColspan(4);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            celda1.enableBorderSide(Rectangle.TOP);
-                            celda1.enableBorderSide(Rectangle.RIGHT);
-                            table.addCell(celda1);
-                            
-                            // Fila LINEACREDITO - 5
-//                            celda1 = new PdfPCell(new Paragraph("     " + cliente.getTasaIntCompenFormateado()+" % TEA", arial_normal_8));
-                            celda1 = new PdfPCell(new Paragraph("     " + cliente.getTasaCostEfectAnualFormateado()+" % TCEA", arial_normal_8));
-                            celda1.setColspan(4);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            celda1.enableBorderSide(Rectangle.LEFT);
-                            celda1.enableBorderSide(Rectangle.BOTTOM);
-                            table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph(cliente.getTasaIntMoratFormateado()+" % TEA", arial_normal_8));
-                            celda1.setColspan(4);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            celda1.enableBorderSide(Rectangle.BOTTOM);
-                            table.addCell(celda1);
-                            if (cliente.getCuotas().size()>2)
-                                celda1 = new PdfPCell(new Paragraph("CUOTAS", arial_normal_8));
-                            else
-                                if (cliente.getCuotas().size()==2)
-                                    celda1 = new PdfPCell(new Paragraph("VENCIMIENTO", arial_normal_8));
-                            celda1.setColspan(4);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            celda1.enableBorderSide(Rectangle.RIGHT);
-                            celda1.enableBorderSide(Rectangle.BOTTOM);
-                            table.addCell(celda1);
-                            
-                            //---------------- AGREGANDO TABLA
-                            document.add(table);
-                            //----------------
                             
                             document.add(new Paragraph("  ", arial_normal_8));
                             document.add(new Paragraph("  ", arial_normal_3));
@@ -1325,20 +1021,122 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             document.add(table);
                             //----------------
                             
-                            document.add(new Paragraph("  ", arial_normal_8));
-                            document.add(new Paragraph("       VII. DATOS COMPLEMENTARIOS:", arial_negrita));
-                            document.add(new Paragraph("  ", arial_normal_8));
+                            /* TABLA INFORMACION DEL SEGURO - Inicio */
+                            
+                            document.add(new Paragraph("  ", arial_normal_3));
+                            document.add(new Paragraph(" INFORMACIÓN DEL SEGURO", arial_negrita));                            
+                            
+                            document.add(new Paragraph("  ", arial_normal_3));
+                                                        
+                            table = new PdfPTable(12);
+                            table.setWidthPercentage(100);
+                            
+                                                                                    
+                            celda1 = new PdfPCell(new Paragraph("Tipo", arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph("Vida desgravamen", arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph("Agrícola", arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph("Multiriesgo *", arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            table.addCell(celda1);
+                            
+                            celda1 = new PdfPCell(new Paragraph("Monto o tasa de la prima", arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_LEFT);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph(cliente.getTasaDesgravamen()+" %", arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph(cliente.getTasaAgricolaFormat(), arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph("", arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            table.addCell(celda1);
+                            
+                            celda1 = new PdfPCell(new Paragraph("Nombre de la compañia de seguros", arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_LEFT);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph(cliente.getCompAseguradora().trim(), arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph(cliente.getSegAgricolaCompania(), arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph(" ", arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            table.addCell(celda1);
+                            
+                            celda1 = new PdfPCell(new Paragraph("Nro de la póliza", arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_LEFT);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph(cliente.getPoliza(), arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph(cliente.getSegAgricolaPoliza(), arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            table.addCell(celda1);
+                            celda1 = new PdfPCell(new Paragraph("", arial_negrita_8));
+                            celda1.setColspan(3);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            table.addCell(celda1);
+                            
+                            
+                            
+                            celda1 = new PdfPCell(new Paragraph(" RIESGOS OBJETO DE COBERTURA ", arial_negrita_8));
+                            celda1.setColspan(12);
+                            celda1.setBorder(Rectangle.NO_BORDER);
+                            celda1.enableBorderSide(Rectangle.TOP);
+                            celda1.enableBorderSide(Rectangle.LEFT);
+                            table.addCell(celda1);                            
+                            
+                            // Fila PLANDESEMBOLSO - 2
+                            celda1 = new PdfPCell(new Paragraph(" Para conocer los riesgos objeto de cobertura  y demás condiciones de su póliza de seguros, ingrese a www.agrobanco.com.pe", arial_normal_8));
+                            celda1.setColspan(12);
+                            celda1.setBorder(Rectangle.NO_BORDER);
+                            celda1.enableBorderSide(Rectangle.BOTTOM);
+                            celda1.enableBorderSide(Rectangle.LEFT);
+                            celda1.enableBorderSide(Rectangle.RIGHT);
+                            table.addCell(celda1);
+                            
+                            //---------------- AGREGANDO TABLA
+                            document.add(table);
+                            //----------------
+                            
+                            
+                            /* TABLA INFORMACION DEL SEGURO - Fin */
+                            
+                            document.add(new Paragraph("  ", arial_normal_3));
+//                            document.add(new Paragraph("       DATOS COMPLEMENTARIOS", arial_negrita));   //  REQ 1387
+                            document.add(new Paragraph(" INFORMACIÓN COMPLEMENTARIA", arial_negrita));
+                            document.add(new Paragraph("  ", arial_normal_3));
                             
                             /* TABLA DATOS COMPLEMENTARIOS */
                             table = new PdfPTable(12);
                             table.setWidthPercentage(100);
                             
                             // Fila DATCOMPLEM - 1
-                            celda1 = new PdfPCell(new Paragraph("     Asistente Técnico: " + cliente.getNombOperador(), arial_normal_8));
-                            celda1.setColspan(9);
-                            table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph("     " + cliente.getTipoDocumentoOper()+": "+cliente.getNumDocumentoOper(), arial_normal_8));
-                            celda1.setColspan(3);
+                            celda1 = new PdfPCell(new Paragraph("     Nombre Asistente Técnico: " + cliente.getNombOperador(), arial_normal_8));
+                            celda1.setColspan(12);
                             table.addCell(celda1);
                             
                             //---------------- AGREGANDO TABLA
@@ -1355,144 +1153,6 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             table = new PdfPTable(12);
                             table.setWidthPercentage(100);
                             
-                            // Fila DATFINAL - 1
-                            celda1 = new PdfPCell(new Paragraph("En caso el CLIENTE cumpla con todos los requisitos establecidos por EL BANCO"+
-                                    " y la compañia aseguradora, los cuales  han sido"
-                                    , arial_normal_8));
-                            celda1.setColspan(12);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            
-                            // Fila DATFINAL - 2
-                            celda1 = new PdfPCell(new Paragraph("previamente informados, sus obligaciones derivadas de este Contrato," +
-                                    " contarán con las siguientes pólizas"
-                                    , arial_normal_8));
-                            celda1.setColspan(12);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            
-                            // Fila DATFINAL - 3
-                            celda1 = new PdfPCell(new Paragraph("(MARCAR LAS QUE CORRESPONDAN):"
-                                    , arial_negrita_8));
-                            celda1.setColspan(12);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            
-                            // Fila DATFINAL - 5
-                            //--
-                            tableMini = new PdfPTable(1);
-                            if(cliente.getCompAseguradora().trim().equals(""))
-                                celda1 = new PdfPCell(new Paragraph(" ", arial_normal_12));
-                            else
-                                celda1 = new PdfPCell(new Paragraph(" X ", arial_normal_12));
-                            tableMini.addCell(celda1);
-                            //--
-                            celda1 = new PdfPCell(tableMini);
-                            celda1.setColspan(2);
-                            celda1.setPaddingBottom(5);
-                            celda1.setPaddingTop(5);
-                            celda1.setPaddingLeft(30);
-                            celda1.setPaddingRight(30);
-                            celda1.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            //--
-                            celda1 = new PdfPCell(new Paragraph("a)", arial_normal));
-                            celda1.setColspan(1);
-                            celda1.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            if(cliente.getCompAseguradora().trim().equals(""))
-                                celda1 = new PdfPCell(new Paragraph("Póliza de Vida Desgravamen emitida por _____________, Póliza N°___________", arial_normal));
-                            else 
-//                                celda1 = new PdfPCell(new Paragraph("Póliza de Vida Desgravamen emitida por ___"+cliente.getCompAseguradora().trim()+"__, Póliza N°__"+cliente.getNumPrestamo()+"__", arial_normal));
-                                celda1 = new PdfPCell(new Paragraph("Póliza de Vida Desgravamen emitida por ___"+cliente.getCompAseguradora().trim()+"__, Póliza N°__"+cliente.getPoliza()+"__", arial_normal));
-                            celda1.setColspan(10);
-                            celda1.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            
-                            // Fila DATFINAL - 6
-                            //--
-                            tableMini = new PdfPTable(1);
-                            if((cliente.getSegAgricolaPoliza()).trim().length()>0)
-                                celda1 = new PdfPCell(new Paragraph(" X ", arial_normal_12));
-                            else
-                                celda1 = new PdfPCell(new Paragraph(" ", arial_normal_12));                                
-                            tableMini.addCell(celda1);
-                            //--
-                            celda1 = new PdfPCell(tableMini);
-                            celda1.setColspan(2);
-                            celda1.setPaddingBottom(5);
-                            celda1.setPaddingTop(5);
-                            celda1.setPaddingLeft(30);
-                            celda1.setPaddingRight(30);
-                            celda1.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            //--
-                            celda1 = new PdfPCell(new Paragraph("b)", arial_normal));
-                            celda1.setColspan(1);
-                            celda1.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            if((cliente.getSegAgricolaPoliza()).trim().length()>0)
-                            {
-                                celda1 = new PdfPCell(new Paragraph("Seguro Agrícola emitido por  ___"+cliente.getSegAgricolaCompania()+"__, Póliza N° ___"+cliente.getSegAgricolaPoliza()+"__", arial_normal));
-                                celda1.setColspan(10);
-                            }
-                            else
-                            {
-                                celda1 = new PdfPCell(new Paragraph("Seguro Agrícola emitido por  ________________, Póliza N° _______________", arial_normal));
-                                celda1.setColspan(10);
-                            }
-                            
-                            celda1.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            
-                            // Fila DATFINAL - 7
-                            //--
-                            tableMini = new PdfPTable(1);
-                            celda1 = new PdfPCell(new Paragraph(" ", arial_normal_12));
-                            tableMini.addCell(celda1);
-                            //--
-                            celda1 = new PdfPCell(tableMini);
-                            celda1.setColspan(2);
-                            celda1.setPaddingBottom(5);
-                            celda1.setPaddingTop(5);
-                            celda1.setPaddingLeft(30);
-                            celda1.setPaddingRight(30);
-                            celda1.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            //--
-                            celda1 = new PdfPCell(new Paragraph("c)", arial_normal));
-                            celda1.setColspan(1);
-                            celda1.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph("Póliza Multiriesgo emitada por ________________, N° _______________, por las garantías que se constituyan, de ser aplicable.", arial_normal));
-                            celda1.setColspan(9);
-                            celda1.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            
-                            // Fila DATFINAL - 8
-                            celda1 = new PdfPCell(new Paragraph(" ", arial_normal_3));
-                            celda1.setColspan(12);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            
-                            // Fila DATFINAL - 9
-                            celda1 = new PdfPCell(new Paragraph("   ", arial_normal_8));
-                            celda1.setColspan(1);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
-                            celda1 = new PdfPCell(new Paragraph("Leí y recibí conforme este documento, siendo ____ de ____________ del 20___", arial_normal));
-                            celda1.setColspan(11);
-                            celda1.setBorder(Rectangle.NO_BORDER);
-                            table.addCell(celda1);
                             
                             // Fila DATFINAL - 10
                             celda1 = new PdfPCell(new Paragraph(" ", arial_normal_14));
@@ -1505,7 +1165,27 @@ public class wlGeneraPrintServlet extends HttpServlet {
                             celda1.setBorder(Rectangle.NO_BORDER);
                             table.addCell(celda1);
                             
+                            celda1 = new PdfPCell(new Paragraph(" ", arial_normal_14));
+                            celda1.setColspan(12);
+                            celda1.setBorder(Rectangle.NO_BORDER);
+                            table.addCell(celda1);
+                            
+                            
                             // Fila DATFINAL - 11
+                            celda1 = new PdfPCell(new Paragraph("_____________________________", arial_normal_10));
+                            celda1.setColspan(6);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            celda1.setBorder(Rectangle.NO_BORDER);
+                            table.addCell(celda1);
+                            // AGRWLH 09/10/2017. Se retiró al conyuge como firmante, requerido por NReyes 
+//                            celda1 = new PdfPCell(new Paragraph("EL CLIENTE (cónyuge)", arial_normal_10));
+                            celda1 = new PdfPCell(new Paragraph("_____________________________", arial_normal_10));
+                            celda1.setColspan(6);
+                            celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
+                            celda1.setBorder(Rectangle.NO_BORDER);
+                            table.addCell(celda1);
+                            
+                            // Fila DATFINAL - 12
                             celda1 = new PdfPCell(new Paragraph("EL CLIENTE", arial_normal_10));
                             celda1.setColspan(6);
                             celda1.setHorizontalAlignment(Element.ALIGN_CENTER);
@@ -1538,17 +1218,26 @@ public class wlGeneraPrintServlet extends HttpServlet {
 //                        String imageUrl = "d:/PostDesembolsoPrint/img/oau_actual.jpg";                    // Actual
                         
 //                        DESARROLLO
-                        String imageUrl = "c:/PostDesembolsoPrint/img/oau_actual.jpg";                    // Actual
+//                        String imageUrl = "c:/PostDesembolsoPrint/img/oau_actual.jpg";                    // Actual
                         
-                        Image image = Image.getInstance(imageUrl);
-
-                        image.scalePercent(80f);
-                        document.add(image);                        
-                        document.newPage();
+//                        Se solicita su inactivación por parte de Patricia Quintanilla en reunión del 21/09/2023 Cesar Argote, Silvia Torres, Flor Alfaro
+//                        Image image = Image.getInstance(imageUrl);
+//
+//                        image.scalePercent(80f);
+//                        document.add(image);                        
+//                        document.newPage();
                         
                         
                         if(flag_OrdenPago==1 &&  flag_Liquidacion==1 &&  flag_Cronograma==1 &&  flag_Anexo==1) {
                             cont_PrintAllxCliente++;
+                        }
+                        
+//                        String nroPasada = (String)session.getAttribute("nroPasada");
+                        String nroPasada = "1";
+                        System.out.println("---> nroPasada="+nroPasada+"XXX");
+                        if(nroPasada!=null )
+                        {
+                            objDispatcher.RegistraLogPrint(usuario, objUsuario.getNomFuncionario(), cliente.getNumPrestamo(), i_desembolso, flag_OrdenPago, flag_Liquidacion, flag_Cronograma, flag_Anexo  );
                         }
                         
                     }   //  for
@@ -1587,7 +1276,9 @@ public class wlGeneraPrintServlet extends HttpServlet {
             // setting some response headers
             response.setHeader("Expires", "0");
             response.setHeader("Cache-Control", "must-revalidate, post-check=0, pre-check=0");
-            response.setHeader("Pragma", "public");            
+            response.setHeader("Pragma", "public");      
+            
+//            session.setAttribute("nroPasada", "2");
             
             // setting the content type
             response.setContentType("application/pdf");

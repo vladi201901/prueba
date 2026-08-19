@@ -29,24 +29,20 @@ public class ProveedorSQL {
 
 //		              Produccion - Nuevo
 //            String urlBD = "jdbc:inetdae:172.20.1.225:1433?database=DBAgr";
+//            String urlBD = "jdbc:inetdae:PROPBD425:1433?database=DBAgr";
 //            String usuario = "AgrAppWeb";
-//            String password = "WebAppWeb1234*";  
-            
-//                          Produccion - Antiguo
-//            String urlBD = "jdbc:inetdae:AGR-SQL:1433?database=MenuWeb";
-//            String usuario = "MenuWeb";
-//            String password = "tomcatweb123";   
+//            String password = "WebAppWeb1234*";              
             
 //                          Desarrollo
-            String urlBD = "jdbc:inetdae:41.50.1.103:1433?database=DBAgr";            
-            String usuario = "AgrAccess";
-            String password = "AgrAccess"; 
+            String urlBD = "jdbc:inetdae:41.50.1.183:1433?database=DBAgr";            
+            String usuario = "AgrAppWeb";
+            String password = "WebAppWeb1234*"; 
             
 //                          Calidad
-//            String urlBD = "jdbc:inetdae:172.20.1.169:1433?database=DBAgr";            
-//            String usuario = "AGRSQL";
-//            String password = "Agro2019"; 
-            
+//            String urlBD = "jdbc:inetdae:172.16.1.163:1433?database=DBAgr";             
+//            String usuario = "AGRWEBSQL";
+//            String password = "Agrobanco@124"; 
+//            
             
             Class.forName("com.inet.tds.TdsDriver");
             conexion = DriverManager.getConnection(urlBD,usuario,password);

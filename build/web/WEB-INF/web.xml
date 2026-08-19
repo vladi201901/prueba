@@ -24,6 +24,14 @@
         <servlet-name>wlValidaAccesoServlet</servlet-name>
         <servlet-class>Servlets.wlValidaAccesoExternoServlet</servlet-class>
     </servlet>
+    <servlet>
+        <servlet-name>DiagnosticoServlet</servlet-name>
+        <servlet-class>Servlets.DiagnosticoServlet</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>DiagnosticoServelt</servlet-name>
+        <servlet-class>Servlets.DiagnosticoServelt</servlet-class>
+    </servlet>
     <servlet-mapping>
         <servlet-name>wlValidarServlet</servlet-name>
         <url-pattern>/wlValidarServlet</url-pattern>
@@ -35,6 +43,7 @@
     <servlet-mapping>
         <servlet-name>wlIntermedioServlet</servlet-name>
         <url-pattern>/wlIntermedioServlet</url-pattern>
+        
     </servlet-mapping>
     <servlet-mapping>
         <servlet-name>wlRevalidaCadenasServlet</servlet-name>
@@ -48,13 +57,21 @@
         <servlet-name>wlValidaAccesoServlet</servlet-name>
         <url-pattern>/wlValidaAccesoServlet</url-pattern>
     </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>DiagnosticoServlet</servlet-name>
+        <url-pattern>/DiagnosticoServlet</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>DiagnosticoServelt</servlet-name>
+        <url-pattern>/DiagnosticoServelt</url-pattern>
+    </servlet-mapping>
     <session-config>
         <session-timeout>
             30
         </session-timeout>
     </session-config>
     <welcome-file-list>
-	<welcome-file>
+        <welcome-file>
             index.jsp
         </welcome-file>
     </welcome-file-list>
